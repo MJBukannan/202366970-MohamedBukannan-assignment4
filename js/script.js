@@ -1178,8 +1178,13 @@ function createTour(steps) {
     if (current < 0) return;
 
     const target = targetOf(steps[current]);
+    // getBoundingClientRect gives the part's position on the screen right now.
+    const box = target ? target.getBoundingClientRect() : null;
 
-    if (!target) {
+    // Safety net: a part that is missing or takes up no space (for example
+    // inside something hidden) cannot be pointed at, so the card goes in the
+    // middle of the screen instead of pointing at the top-left corner.
+    if (!box || (box.width === 0 && box.height === 0)) {
       spotlight.hidden = true;
       blocker.classList.add('tour-blocker--dim');
       card.classList.add('tour-card--center');
@@ -1192,8 +1197,6 @@ function createTour(steps) {
     blocker.classList.remove('tour-blocker--dim');
     card.classList.remove('tour-card--center');
 
-    // getBoundingClientRect gives the part's position on the screen right now.
-    const box = target.getBoundingClientRect();
     spotlight.style.top = (box.top - TOUR_PAD) + 'px';
     spotlight.style.left = (box.left - TOUR_PAD) + 'px';
     spotlight.style.width = (box.width + TOUR_PAD * 2) + 'px';
@@ -1243,6 +1246,18 @@ function createTour(steps) {
     card.style.left = leftEdge + 'px';
   }
 
+  // If the part is inside a section the visitor has hidden, a hidden part
+  // takes up no space and cannot be highlighted. This clicks that
+  // section's Show button, so it opens (and stays open) exactly as if the
+  // visitor had clicked it.
+  function openHiddenSection(target) {
+    const hiddenParent = target.closest('[hidden]');
+    if (!hiddenParent || !hiddenParent.id) return;
+
+    const showButton = document.querySelector('[data-toggle="' + hiddenParent.id + '"]');
+    if (showButton) showButton.click();
+  }
+
   // Scrolls the part into view before it is highlighted. If the part and
   // the card fit on screen together, the part goes just under the sticky
   // header so the card has room below it. If they do not fit, the part
@@ -1277,7 +1292,10 @@ function createTour(steps) {
     nextButton.textContent = isLast ? 'Finish' : 'Next';
 
     const target = targetOf(step);
-    if (target) scrollToTarget(target);
+    if (target) {
+      openHiddenSection(target);
+      scrollToTarget(target);
+    }
 
     // Placed now, and again on every scroll event while the page moves there.
     position();
