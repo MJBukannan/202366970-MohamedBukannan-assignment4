@@ -368,7 +368,8 @@ const projects = [
     level: 'beginner',
     date: '2025-12',
     tags: ['Java', 'CLI', 'data structures', 'hash table', 'KMP'],
-    image: 'assets/images/project-placeholder.svg',
+    image: 'assets/images/termfs-terminal.webp',
+    imageAlt: 'A laptop screen showing commands running in a terminal window',
     description: 'A terminal-based file system simulator that recreates UNIX commands such as '
       + 'mkdir, cd, ls, rm, tree and grep. Files and folders are stored in a tree, each '
       + 'folder uses a hash table for fast lookups, and grep uses the KMP search algorithm.'
@@ -379,7 +380,8 @@ const projects = [
     level: 'medium',
     date: '2025-05',
     tags: ['Java', 'desktop app', 'booking', 'admin panel'],
-    image: 'assets/images/project-placeholder.svg',
+    image: 'assets/images/classroom-reservation.webp',
+    imageAlt: 'A computer screen showing a weekly calendar full of colour-coded bookings',
     description: 'A desktop app for booking KFUPM classrooms. Users can sign up, browse available '
       + 'rooms and request a time slot, while admins add and edit rooms and approve or '
       + 'reject reservation requests.'
@@ -390,7 +392,8 @@ const projects = [
     level: 'hard',
     date: '2026-05',
     tags: ['Verilog', 'FPGA', 'digital logic', '7-segment display'],
-    image: 'assets/images/project-placeholder.svg',
+    image: 'assets/images/queue-fpga.webp',
+    imageAlt: 'A Basys 3 FPGA board with its 7-segment display, switches and buttons',
     description: 'A ticket and queue system, like the ones used in banks and clinics, running on an '
       + 'FPGA board. It issues tickets, calls the next customer, shows the queue on '
       + '7-segment displays and uses LEDs to signal when the queue is full.'
@@ -511,9 +514,11 @@ function initProjects() {
     // screen until the visitor scrolls near them.
     const image = document.createElement('img');
     image.src = project.image;
-    image.alt = project.title + ' placeholder image';
-    image.width = 600;
-    image.height = 340;
+    // The photos are stock images that show what each project is about
+    // (credited in the README), so the alt text describes the photo.
+    image.alt = project.imageAlt;
+    image.width = 800;
+    image.height = 450;
     image.loading = 'lazy';
     image.decoding = 'async';
 
