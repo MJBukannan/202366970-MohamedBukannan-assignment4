@@ -1,0 +1,860 @@
+/* Main stylesheet for the portfolio site */
+
+/* ---------- Design tokens ---------- */
+:root {
+  --color-bg: #f8fafc;
+  --color-surface: #ffffff;
+  --color-text: #1e293b;
+  --color-muted: #64748b;
+  --color-border: #e2e8f0;
+  --color-accent: #0f766e;
+  --color-accent-dark: #115e59;
+  --color-accent-soft: #ccfbf1;
+  /* Text drawn on top of an accent-coloured background */
+  --color-on-accent: #ffffff;
+  --color-error: #b91c1c;
+
+  /* System fonts only: nothing to download */
+  --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+
+  --radius: 12px;
+  --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 4px 12px rgba(15, 23, 42, 0.05);
+  --max-width: 1100px;
+}
+
+/* ---------- Dark theme ----------
+   Set by js/script.js as data-theme="dark" on <html>.
+   Only the token values change: every rule below keeps using var(--...),
+   so there is no second copy of the layout to maintain.
+   The accent is lightened here because the light-theme teal (#0f766e) does
+   not have enough contrast against a dark background to stay readable. */
+:root[data-theme="dark"] {
+  --color-bg: #0f172a;
+  --color-surface: #1e293b;
+  --color-text: #e2e8f0;
+  --color-muted: #94a3b8;
+  --color-border: #334155;
+  --color-accent: #2dd4bf;
+  --color-accent-dark: #5eead4;
+  --color-accent-soft: #134e4a;
+  --color-on-accent: #0f172a;
+  --color-error: #fca5a5;
+
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.4), 0 4px 12px rgba(0, 0, 0, 0.3);
+
+  /* Tells the browser to draw its own UI (scrollbars, focus rings, form
+     controls) in dark mode too, instead of leaving them light. */
+  color-scheme: dark;
+}
+
+/* ---------- Base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  /* Keeps section headings visible below the sticky header when jumping to them */
+  scroll-padding-top: 80px;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  line-height: 1.6;
+  color: var(--color-text);
+  background-color: var(--color-bg);
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+a {
+  color: var(--color-accent);
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.2;
+  margin-top: 0;
+}
+
+/* ---------- Header and navigation (Flexbox) ---------- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 2rem;
+  background-color: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.logo {
+  font-weight: 700;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.nav-links {
+  display: flex;
+  gap: 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nav-links a {
+  padding-bottom: 2px;
+  border-bottom: 2px solid transparent;
+  color: var(--color-muted);
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 0.2s, border-color 0.2s;
+}
+
+/* Added by the scroll spy in js/script.js to the link whose section is
+   currently in view. */
+.nav-links a.active {
+  color: var(--color-accent);
+  border-bottom-color: var(--color-accent);
+}
+
+.nav-links a:hover,
+.nav-links a:focus {
+  color: var(--color-accent);
+}
+
+/* One pill style shared by the header buttons, the filter / level buttons
+   and the section Hide/Show buttons. Only the differences are set below
+   for each one. */
+.theme-toggle,
+.filter-btn,
+.toggle-btn {
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-muted);
+  background-color: var(--color-surface);
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s, background-color 0.2s;
+}
+
+.theme-toggle:hover,
+.filter-btn:hover,
+.toggle-btn:hover,
+.toggle-btn:focus {
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+/* aria-pressed is the button's real state, so the styling follows it
+   rather than a separate class that could drift out of sync. */
+.theme-toggle[aria-pressed="true"] {
+  color: var(--color-accent-dark);
+  background-color: var(--color-accent-soft);
+  border-color: transparent;
+}
+
+/* ---------- Sections ---------- */
+.section {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 4rem 2rem;
+}
+
+.section h2 {
+  font-size: 2rem;
+  margin-bottom: 2rem;
+}
+
+/* Short accent bar under each section heading */
+.section h2::after {
+  content: "";
+  display: block;
+  width: 48px;
+  height: 4px;
+  margin-top: 0.5rem;
+  border-radius: 2px;
+  background-color: var(--color-accent);
+}
+
+/* ---------- About ---------- */
+.about {
+  padding-top: 6rem;
+  padding-bottom: 6rem;
+}
+
+.about h1 {
+  font-size: clamp(2.25rem, 5vw, 3.5rem);
+  margin-bottom: 0.5rem;
+}
+
+.tagline {
+  display: inline-block;
+  margin: 0 0 1.5rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  font-weight: 600;
+  color: var(--color-accent-dark);
+  background-color: var(--color-accent-soft);
+}
+
+.intro {
+  max-width: 60ch;
+  font-size: 1.15rem;
+  color: var(--color-muted);
+}
+
+/* ---------- Projects (Grid) ---------- */
+.project-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+}
+
+.project-card {
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.project-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+}
+
+.project-card img {
+  width: 100%;
+  /* height: auto stops the height attribute set in script.js from
+     overriding the aspect ratio; the attribute only reserves space early. */
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.project-card h3 {
+  margin: 1.25rem 1.25rem 0.5rem;
+  font-size: 1.2rem;
+}
+
+.project-card p {
+  margin: 0 1.25rem 1.25rem;
+  color: var(--color-muted);
+}
+
+/* ---------- Project filter and search ---------- */
+.project-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.filter-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.search-sort {
+  display: flex;
+  flex: 1 1 320px;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+/* min-width: 0 lets the search box shrink on small screens, so the sort
+   menu stays on screen instead of being pushed past the edge. */
+.search-sort .project-search {
+  min-width: 0;
+}
+
+.filter-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.filter-btn[aria-pressed="true"] {
+  color: var(--color-on-accent);
+  background-color: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.project-search,
+.project-sort {
+  flex: 1 1 220px;
+  max-width: 320px;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  font: inherit;
+  color: var(--color-text);
+  background-color: var(--color-surface);
+}
+
+.project-sort {
+  flex: 0 0 auto;
+  cursor: pointer;
+}
+
+.project-search:focus,
+.project-sort:focus {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}
+
+.project-card .project-date {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-accent);
+}
+
+.level-message {
+  margin: 0 0 0.75rem;
+  padding: 0.6rem 0.9rem;
+  border-left: 3px solid var(--color-accent);
+  border-radius: 4px;
+  background-color: var(--color-accent-soft);
+}
+
+.project-count {
+  margin: 0 0 1.25rem;
+  font-size: 0.9rem;
+  color: var(--color-muted);
+}
+
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0 1.25rem 1.25rem;
+  padding: 0;
+  list-style: none;
+}
+
+.tag-list li {
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-accent-dark);
+  background-color: var(--color-accent-soft);
+}
+
+/* Hidden on screen but still read by screen readers (used for the search label) */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- Latest on GitHub ---------- */
+.repo-intro {
+  margin: 0 0 1.25rem;
+  color: var(--color-muted);
+}
+
+.repo-list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.repo-card {
+  display: flex;
+  flex-direction: column;
+  padding: 1.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow);
+}
+
+.repo-card h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1.1rem;
+  /* Long repo names break instead of overflowing the card */
+  overflow-wrap: anywhere;
+}
+
+.repo-card a {
+  color: var(--color-accent);
+  text-decoration: none;
+}
+
+.repo-card a:hover,
+.repo-card a:focus {
+  text-decoration: underline;
+}
+
+.repo-card p {
+  margin: 0 0 0.75rem;
+  color: var(--color-muted);
+}
+
+/* Pushed to the bottom so the meta line lines up across cards */
+.repo-card .repo-meta {
+  margin: auto 0 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.repo-status {
+  color: var(--color-muted);
+}
+
+.repo-status:empty {
+  display: none;
+}
+
+.repo-status.error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--color-error);
+  border-radius: var(--radius);
+  color: var(--color-error);
+}
+
+.repo-status.error p {
+  margin: 0;
+}
+
+.retry-btn {
+  padding: 0.4rem 1rem;
+  border: none;
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--color-on-accent);
+  background-color: var(--color-accent);
+  cursor: pointer;
+}
+
+.retry-btn:hover,
+.retry-btn:focus {
+  background-color: var(--color-accent-dark);
+}
+
+/* ---------- Empty search state ---------- */
+.project-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 2.5rem 1.5rem;
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius);
+  text-align: center;
+  color: var(--color-muted);
+  animation: fade-up 0.35s ease;
+}
+
+/* display: flex above would otherwise override the hidden attribute */
+.project-empty[hidden] {
+  display: none;
+}
+
+.project-empty p {
+  margin: 0;
+}
+
+.clear-btn {
+  padding: 0.4rem 1rem;
+  border: 1px solid var(--color-accent);
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--color-accent);
+  background-color: transparent;
+  cursor: pointer;
+}
+
+.clear-btn:hover,
+.clear-btn:focus {
+  color: var(--color-on-accent);
+  background-color: var(--color-accent);
+}
+
+.clear-btn[hidden] {
+  display: none;
+}
+
+/* ---------- Animations ---------- */
+/* Shared keyframes: start a little lower and transparent, end in place. */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Cards are rebuilt on every filter or search, so this plays each time.
+   "backwards" applies the starting frame during the stagger delay, then lets
+   go when the animation ends, so the hover lift on the card still works. */
+.project-card,
+.repo-card {
+  animation: fade-up 0.35s ease backwards;
+}
+
+/* Scroll reveal: js/script.js adds .reveal, then .is-visible on scroll */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* Contact form success message slides in */
+.form-status.success {
+  animation: fade-up 0.4s ease;
+}
+
+/* Reduced motion: visitors who turned on "Reduce motion" in their system
+   settings get every change instantly, with no movement. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ---------- Contact form ---------- */
+.contact-form {
+  display: flex;
+  flex-direction: column;
+  max-width: 560px;
+  padding: 2rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 1.25rem;
+}
+
+.contact-form label,
+.dialog-form label {
+  margin-bottom: 0.35rem;
+  font-weight: 600;
+}
+
+.contact-form input,
+.contact-form textarea,
+.dialog-form input {
+  padding: 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  font: inherit;
+  color: inherit;
+  background-color: var(--color-bg);
+}
+
+.contact-form input:focus,
+.contact-form textarea:focus,
+.dialog-form input:focus {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+  border-color: transparent;
+}
+
+.contact-form textarea {
+  resize: vertical;
+}
+
+.field-error {
+  /* Space is reserved even when empty, so the form does not jump
+     when a message appears. */
+  min-height: 1.25rem;
+  margin-top: 0.35rem;
+  font-size: 0.875rem;
+  color: var(--color-error);
+}
+
+/* aria-invalid is set by the script, so the styling follows the same state
+   that assistive technology reads. */
+.contact-form [aria-invalid="true"],
+.dialog-form [aria-invalid="true"] {
+  border-color: var(--color-error);
+}
+
+.contact-form [aria-invalid="true"]:focus,
+.dialog-form [aria-invalid="true"]:focus {
+  outline-color: var(--color-error);
+}
+
+.form-status {
+  margin: 1.25rem 0 0;
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+.form-status.success {
+  color: var(--color-accent-dark);
+}
+
+/* No gap while there is nothing to say */
+.form-status:empty {
+  margin: 0;
+}
+
+.contact-form button,
+.dialog-form button {
+  align-self: flex-start;
+  padding: 0.75rem 1.75rem;
+  border: none;
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--color-on-accent);
+  background-color: var(--color-accent);
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.contact-form button:hover,
+.contact-form button:focus,
+.dialog-form button:hover,
+.dialog-form button:focus {
+  background-color: var(--color-accent-dark);
+}
+
+/* ---------- Header buttons ---------- */
+.header-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+/* ---------- Simulated login dialog ---------- */
+.login-dialog {
+  width: min(420px, calc(100% - 2rem));
+  padding: 2rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow);
+}
+
+/* Dims the page behind the open dialog */
+.login-dialog::backdrop {
+  background-color: rgba(15, 23, 42, 0.5);
+}
+
+.dialog-form h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.4rem;
+}
+
+.dialog-note {
+  margin: 0 0 1.25rem;
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+
+.dialog-buttons {
+  display: flex;
+  gap: 0.75rem;
+}
+
+/* Outlined version of the main button, for Cancel */
+.dialog-form .secondary-btn {
+  color: var(--color-accent);
+  background-color: transparent;
+  box-shadow: inset 0 0 0 1px var(--color-accent);
+}
+
+.dialog-form .secondary-btn:hover,
+.dialog-form .secondary-btn:focus {
+  color: var(--color-on-accent);
+}
+
+/* Greeting in the About section after logging in */
+.greeting {
+  margin-top: 1.5rem;
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--color-accent-dark);
+}
+
+/* ---------- Weather ---------- */
+.weather-card {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  max-width: 480px;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow);
+  animation: fade-up 0.4s ease both;
+}
+
+.weather-card p {
+  margin: 0.15rem 0;
+}
+
+.weather-temp {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: var(--color-accent);
+}
+
+.weather-summary {
+  font-weight: 600;
+}
+
+.api-credit {
+  margin-top: 0.75rem;
+  font-size: 0.8rem;
+  color: var(--color-muted);
+}
+
+/* ---------- Show / hide sections ---------- */
+/* Heading and its Hide/Show button on one line */
+.section-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.toggle-btn {
+  flex-shrink: 0;
+  margin-top: 0.5rem;
+  padding: 0.35rem 0.85rem;
+  font-size: 0.85rem;
+}
+
+/* The hidden attribute must win over display rules set above
+   (for example .project-controls uses display: flex) */
+[hidden] {
+  display: none !important;
+}
+
+/* ---------- Footer ---------- */
+.site-footer {
+  padding: 2rem;
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--color-muted);
+  border-top: 1px solid var(--color-border);
+}
+
+/* Visit timer: a smaller line under the copyright */
+.visit-timer {
+  margin-top: 0.25rem;
+  font-size: 0.8rem;
+}
+
+.visit-timer:empty {
+  display: none;
+}
+
+/* ---------- Tablet (768px and below) ---------- */
+@media (max-width: 768px) {
+  .project-grid,
+  .repo-list {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .section {
+    padding: 3rem 1.5rem;
+  }
+
+  .about {
+    padding-top: 4rem;
+    padding-bottom: 4rem;
+  }
+}
+
+/* ---------- Mobile (480px and below) ---------- */
+@media (max-width: 480px) {
+  .site-header {
+    flex-direction: column;
+    padding: 0.75rem 1rem;
+  }
+
+  /* The stacked header is taller now that it also holds the theme toggle,
+     so jumped-to headings need more room to clear it. */
+  html {
+    scroll-padding-top: 155px;
+  }
+
+  /* Five links no longer fit in one row on the narrowest phones (320px),
+     so they wrap onto a second, centred line instead of overflowing. */
+  .nav-links {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem 1.25rem;
+  }
+
+  .project-grid,
+  .repo-list {
+    grid-template-columns: 1fr;
+  }
+
+  .project-search {
+    max-width: none;
+  }
+
+  .section {
+    padding: 2.5rem 1rem;
+  }
+
+  .contact-form {
+    padding: 1.25rem;
+  }
+
+  .contact-form button {
+    align-self: stretch;
+  }
+}

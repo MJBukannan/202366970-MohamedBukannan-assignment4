@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <!-- Makes the page scale correctly on phones and tablets -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Portfolio of Mohamed AlJawad Bukannan, Computer Science student at KFUPM.">
+  <title>Mohamed AlJawad Bukannan | Portfolio</title>
+  <!-- Start connecting to both APIs early, while the page is still loading -->
+  <link rel="preconnect" href="https://api.github.com">
+  <link rel="preconnect" href="https://api.open-meteo.com">
+  <link rel="stylesheet" href="css/styles.css">
+
+  <!--
+    Sets the colour theme before the page is painted. This has to run here,
+    rather than in script.js, or a visitor who chose dark mode sees a flash of
+    the light theme while the rest of the page loads.
+  -->
+  <script>
+    (function () {
+      var saved = null;
+      try {
+        saved = localStorage.getItem('theme');
+      } catch (error) {
+        /* Storage can be blocked; fall back to the operating system setting. */
+      }
+      var dark = saved
+        ? saved === 'dark'
+        : window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    })();
+  </script>
+</head>
+<body>
+
+  <!-- Site header with main navigation -->
+  <header class="site-header">
+    <a href="#about" class="logo">Mohamed AlJawad Bukannan</a>
+    <nav class="nav">
+      <ul class="nav-links">
+        <li><a href="#about">About</a></li>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#github">GitHub</a></li>
+        <li><a href="#weather">Weather</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+    <div class="header-actions">
+      <!-- Simulated login: js/script.js switches the text between Log in and Log out -->
+      <button type="button" id="login-button" class="theme-toggle">Log in</button>
+      <!-- aria-pressed tells assistive technology whether dark mode is on -->
+      <button type="button" id="theme-toggle" class="theme-toggle" aria-pressed="false">
+        Dark mode
+      </button>
+    </div>
+  </header>
+
+  <!--
+    Simulated login window. <dialog> is the browser's built-in pop-up: it
+    keeps keyboard focus inside while open and closes with the Escape key.
+    It has two steps; js/script.js shows one at a time.
+  -->
+  <dialog id="login-dialog" class="login-dialog" aria-labelledby="login-title">
+    <!-- Step 1: username and password (nothing is sent anywhere) -->
+    <form id="login-form" class="dialog-form" novalidate>
+      <h2 id="login-title">Log in</h2>
+      <p class="dialog-note">This is a simulated login: any username and password work.</p>
+      <div class="field">
+        <label for="login-username">Username</label>
+        <input type="text" id="login-username" autocomplete="username" aria-describedby="login-username-error">
+        <span class="field-error" id="login-username-error"></span>
+      </div>
+      <div class="field">
+        <label for="login-password">Password</label>
+        <input type="password" id="login-password" autocomplete="current-password" aria-describedby="login-password-error">
+        <span class="field-error" id="login-password-error"></span>
+      </div>
+      <div class="dialog-buttons">
+        <button type="submit">Log in</button>
+        <button type="button" class="secondary-btn" id="login-cancel">Cancel</button>
+      </div>
+    </form>
+
+    <!-- Step 2: shown right after logging in -->
+    <form id="name-form" class="dialog-form" novalidate hidden>
+      <h2>What should I call you?</h2>
+      <div class="field">
+        <label for="visitor-name">Your name</label>
+        <input type="text" id="visitor-name" maxlength="40" autocomplete="given-name" aria-describedby="visitor-name-error">
+        <span class="field-error" id="visitor-name-error"></span>
+      </div>
+      <div class="dialog-buttons">
+        <button type="submit">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <main>
+
+    <!-- About Me: intro, tagline, profile image -->
+    <section id="about" class="section about">
+      <div class="section-head">
+        <h1>Mohamed AlJawad Bukannan</h1>
+        <button type="button" class="toggle-btn" data-toggle="about-body" aria-controls="about-body" aria-expanded="true">Hide</button>
+      </div>
+      <!-- The Hide/Show button above hides and shows this part -->
+      <div id="about-body">
+        <p class="tagline">Computer Science student at KFUPM</p>
+        <p class="intro">
+          I'm a Computer Science student at King Fahd University of Petroleum and Minerals
+          who loves trying new things. I enjoy taking on challenges that push me past my limits,
+          and I'm always exploring new hobbies and interests along the way.
+        </p>
+        <!-- Shown by js/script.js after the visitor logs in and gives a name -->
+        <p class="greeting" id="greeting" hidden></p>
+      </div>
+    </section>
+
+    <!-- Projects: one card per project -->
+    <section id="projects" class="section projects">
+      <div class="section-head">
+        <h2>Projects</h2>
+        <button type="button" class="toggle-btn" data-toggle="projects-body" aria-controls="projects-body" aria-expanded="true">Hide</button>
+      </div>
+      <!-- The Hide/Show button above hides and shows this part -->
+      <div id="projects-body">
+        <!-- Filter and search controls. The cards themselves are built by
+             js/script.js from the projects array, so they are not written here. -->
+        <div class="project-controls">
+          <!-- Two button rows stacked: category on top, level underneath -->
+          <div class="filter-rows">
+            <div class="filter-buttons" role="group" aria-label="Filter projects by category">
+              <button type="button" class="filter-btn" data-filter="all" aria-pressed="true">All</button>
+              <button type="button" class="filter-btn" data-filter="software" aria-pressed="false">Software</button>
+              <button type="button" class="filter-btn" data-filter="hardware" aria-pressed="false">Hardware</button>
+            </div>
+            <div class="filter-buttons" role="group" aria-label="Filter projects by level">
+              <button type="button" class="filter-btn" data-level="all" aria-pressed="true">Any level</button>
+              <button type="button" class="filter-btn" data-level="beginner" aria-pressed="false">Beginner</button>
+              <button type="button" class="filter-btn" data-level="medium" aria-pressed="false">Medium</button>
+              <button type="button" class="filter-btn" data-level="hard" aria-pressed="false">Hard</button>
+            </div>
+          </div>
+          <!-- Search and sort sit together on the right -->
+          <div class="search-sort">
+            <label for="project-search" class="visually-hidden">Search projects</label>
+            <input type="search" id="project-search" class="project-search" placeholder="Search by title or tag">
+            <label for="project-sort" class="visually-hidden">Sort projects</label>
+            <select id="project-sort" class="project-sort">
+              <option value="newest">Newest first</option>
+              <option value="oldest">Oldest first</option>
+              <option value="title">Title A–Z</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Message for the chosen level, filled in by js/script.js -->
+        <p class="level-message" id="level-message" hidden></p>
+
+        <!-- aria-live makes screen readers announce the new count after filtering -->
+        <p class="project-count" id="project-count" aria-live="polite"></p>
+
+        <div class="project-grid" id="project-grid"></div>
+
+        <!-- Shown by js/script.js only when nothing matches the search -->
+        <div class="project-empty" id="project-empty" hidden>
+          <p id="project-empty-text"></p>
+          <button type="button" class="clear-btn" id="clear-search">Clear search</button>
+        </div>
+        <noscript><p>Turn on JavaScript to see my projects.</p></noscript>
+      </div>
+    </section>
+
+    <!-- Latest on GitHub: js/script.js fills this in from the GitHub API -->
+    <section id="github" class="section github">
+      <div class="section-head">
+        <h2>Latest on GitHub</h2>
+        <button type="button" class="toggle-btn" data-toggle="github-body" aria-controls="github-body" aria-expanded="true">Hide</button>
+      </div>
+      <!-- The Hide/Show button above hides and shows this part -->
+      <div id="github-body">
+        <p class="repo-intro">My most recently updated public repositories, loaded live from GitHub.</p>
+        <!-- Loading and error messages go here; role="status" makes screen readers announce them -->
+        <div class="repo-status" id="repo-status" role="status"></div>
+        <ul class="repo-list" id="repo-list"></ul>
+      </div>
+    </section>
+
+    <!-- Weather at KFUPM: js/script.js fills this in from the Open-Meteo API -->
+    <section id="weather" class="section weather">
+      <div class="section-head">
+        <h2>Right now at KFUPM</h2>
+        <button type="button" class="toggle-btn" data-toggle="weather-body" aria-controls="weather-body" aria-expanded="true">Hide</button>
+      </div>
+      <!-- The Hide/Show button above hides and shows this part -->
+      <div id="weather-body">
+        <p class="repo-intro">Live weather in Dhahran, where I study.</p>
+        <!-- Loading and error messages go here; role="status" makes screen readers announce them -->
+        <div class="repo-status" id="weather-status" role="status"></div>
+        <div class="weather-card" id="weather-card" hidden>
+          <p class="weather-temp" data-weather="temp"></p>
+          <div>
+            <p class="weather-summary" data-weather="summary"></p>
+            <p class="repo-meta" data-weather="feels"></p>
+            <p class="repo-meta"><span data-weather="humidity"></span> · <span data-weather="wind"></span></p>
+            <p class="repo-meta" data-weather="time"></p>
+          </div>
+        </div>
+        <p class="api-credit">Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>.</p>
+      </div>
+    </section>
+
+    <!-- Contact form (front-end only, no backend) -->
+    <section id="contact" class="section contact">
+      <div class="section-head">
+        <h2>Contact</h2>
+        <button type="button" class="toggle-btn" data-toggle="contact-body" aria-controls="contact-body" aria-expanded="true">Hide</button>
+      </div>
+      <!-- The Hide/Show button above hides and shows this part -->
+      <div id="contact-body">
+        <!--
+          novalidate switches off the browser's own validation pop-ups so the
+          messages written by js/script.js are shown instead. The browser still
+          checks the fields; the script reads that result from input.validity.
+        -->
+        <form id="contact-form" class="contact-form" novalidate>
+          <div class="field">
+            <label for="name">Name</label>
+            <input type="text" id="name" name="name" required aria-describedby="name-error">
+            <!-- aria-describedby links the message below to the input above it -->
+            <span class="field-error" id="name-error"></span>
+          </div>
+
+          <div class="field">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" required aria-describedby="email-error">
+            <span class="field-error" id="email-error"></span>
+          </div>
+
+          <div class="field">
+            <label for="message">Message</label>
+            <textarea id="message" name="message" rows="5" required aria-describedby="message-error"></textarea>
+            <span class="field-error" id="message-error"></span>
+          </div>
+
+          <button type="submit">Send</button>
+
+          <!-- role="status" makes screen readers announce the result on submit -->
+          <p class="form-status" id="form-status" role="status"></p>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <p>&copy; 2026 Mohamed AlJawad Bukannan</p>
+    <!-- Filled in and updated every second by js/script.js -->
+    <p class="visit-timer" id="visit-timer"></p>
+  </footer>
+
+  <!-- defer: run the script after the HTML has been parsed -->
+  <script src="js/script.js" defer></script>
+</body>
+</html>
