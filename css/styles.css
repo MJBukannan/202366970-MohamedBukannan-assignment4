@@ -903,6 +903,13 @@ h3 {
 }
 
 /* Welcome step: card in the middle of the screen */
+/* The script focuses the card itself (so screen readers read each step);
+   that is not a keyboard position, so no focus ring. The buttons inside
+   keep theirs. */
+.tour-card:focus {
+  outline: none;
+}
+
 .tour-card--center {
   top: 50%;
   left: 50%;

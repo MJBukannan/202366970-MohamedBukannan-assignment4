@@ -1122,6 +1122,9 @@ function createTour(steps) {
   // Index of the step on screen; -1 means the tour is closed.
   let current = -1;
 
+  // Where keyboard focus goes back to when the tour closes.
+  let returnFocusTo = null;
+
   // The parts of the tour are built once and reused for every step.
   // blocker:   covers the whole page so it cannot be clicked during the tour
   // spotlight: the box over the highlighted part (its shadow dims the rest)
@@ -1135,6 +1138,11 @@ function createTour(steps) {
   const card = document.createElement('div');
   card.className = 'tour-card';
   card.setAttribute('role', 'dialog');
+  // aria-modal tells screen readers to ignore the dimmed page behind the card.
+  card.setAttribute('aria-modal', 'true');
+  // tabindex -1 lets the script move focus to the card itself, so screen
+  // readers read out each new step's title and text.
+  card.tabIndex = -1;
   card.setAttribute('aria-labelledby', 'tour-title');
   card.setAttribute('aria-describedby', 'tour-text');
 
@@ -1259,26 +1267,19 @@ function createTour(steps) {
     if (showButton) showButton.click();
   }
 
-  // Scrolls the part into view before it is highlighted. If the part and
-  // the card fit on screen together, the part goes just under the sticky
-  // header so the card has room below it. If they do not fit, the part
-  // goes in the middle of the screen and position() finds another place
-  // for the card.
+  // Scrolls the part so its top sits just under the sticky header. Short
+  // parts then leave room for the card below them; parts too tall for the
+  // screen (GitHub and Contact on phones) still show where they start,
+  // with the card pinned to the bottom of the screen by position().
   function scrollToTarget(target) {
     const header = document.querySelector('.site-header');
     const headerHeight = header ? header.offsetHeight : 0;
     const box = target.getBoundingClientRect();
-    const needed = box.height + TOUR_PAD * 2 + TOUR_GAP * 2 + card.offsetHeight;
-    const behavior = prefersReducedMotion ? 'auto' : 'smooth';
 
-    if (needed <= window.innerHeight - headerHeight) {
-      window.scrollTo({
-        top: window.scrollY + box.top - headerHeight - TOUR_PAD - TOUR_GAP,
-        behavior: behavior
-      });
-    } else {
-      target.scrollIntoView({ block: 'center', behavior: behavior });
-    }
+    window.scrollTo({
+      top: window.scrollY + box.top - headerHeight - TOUR_PAD - TOUR_GAP,
+      behavior: prefersReducedMotion ? 'auto' : 'smooth'
+    });
   }
 
   function show(index) {
@@ -1300,14 +1301,71 @@ function createTour(steps) {
 
     // Placed now, and again on every scroll event while the page moves there.
     position();
+
+    // preventScroll: the page is already scrolling to the part; moving
+    // focus must not make it jump somewhere else.
+    card.focus({ preventScroll: true });
   }
 
-  function start() {
+  function goNext() {
+    if (current === steps.length - 1) {
+      close();
+    } else {
+      show(current + 1);
+    }
+  }
+
+  function goBack() {
+    if (current > 0) show(current - 1);
+  }
+
+  // Keeps Tab and Shift+Tab inside the card's buttons, so keyboard users
+  // cannot tab into the dimmed page behind it.
+  function keepFocusInCard(event) {
+    const buttons = Array.from(card.querySelectorAll('button')).filter(function (button) {
+      return !button.hidden;
+    });
+    const first = buttons[0];
+    const last = buttons[buttons.length - 1];
+    const active = document.activeElement;
+
+    if (event.shiftKey && (active === first || active === card)) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && active === last) {
+      event.preventDefault();
+      first.focus();
+    } else if (!card.contains(active)) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+
+  // Esc closes the tour, the arrow keys move between steps.
+  function onKeydown(event) {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      close();
+    } else if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      goNext();
+    } else if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      goBack();
+    } else if (event.key === 'Tab') {
+      keepFocusInCard(event);
+    }
+  }
+
+  // returnTo: the element to focus again when the tour closes (optional).
+  function start(returnTo) {
     if (current >= 0) return;   // already running
 
+    returnFocusTo = returnTo || null;
     document.body.append(blocker, spotlight, card);
     window.addEventListener('scroll', position, { passive: true });
     window.addEventListener('resize', position);
+    document.addEventListener('keydown', onKeydown);
     show(0);
   }
 
@@ -1318,19 +1376,13 @@ function createTour(steps) {
     card.remove();
     window.removeEventListener('scroll', position);
     window.removeEventListener('resize', position);
+    document.removeEventListener('keydown', onKeydown);
+
+    if (returnFocusTo) returnFocusTo.focus({ preventScroll: true });
   }
 
-  nextButton.addEventListener('click', function () {
-    if (current === steps.length - 1) {
-      close();
-    } else {
-      show(current + 1);
-    }
-  });
-
-  backButton.addEventListener('click', function () {
-    if (current > 0) show(current - 1);
-  });
+  nextButton.addEventListener('click', goNext);
+  backButton.addEventListener('click', goBack);
 
   skipButton.addEventListener('click', close);
 
@@ -1359,11 +1411,12 @@ function initTourControls() {
     if (prompt) prompt.hidden = true;
   }
 
-  // Starting the tour from either place counts as having seen it.
+  // Starting the tour from either place counts as having seen it. Focus
+  // returns to the header button afterwards, because the prompt is gone.
   function startTour() {
     storage.set(TOUR_SEEN_KEY, 'true');
     hidePrompt();
-    tour.start();
+    tour.start(headerButton);
   }
 
   if (headerButton) headerButton.addEventListener('click', startTour);
