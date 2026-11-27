@@ -35,7 +35,9 @@
 
   <!-- Site header with main navigation -->
   <header class="site-header">
-    <a href="#about" class="logo">Mohamed AlJawad Bukannan</a>
+    <!-- Starts the guided tour (js/script.js, section 11). It sits where the
+         site name used to be; the name is already the main heading in About. -->
+    <button type="button" id="tour-button" class="theme-toggle tour-button">Take the tour</button>
     <nav class="nav">
       <ul class="nav-links">
         <li><a href="#about">About</a></li>
@@ -258,6 +260,19 @@
     <!-- Filled in and updated every second by js/script.js -->
     <p class="visit-timer" id="visit-timer"></p>
   </footer>
+
+  <!--
+    First-visit invitation to the guided tour. js/script.js shows it once,
+    until the visitor starts the tour or says no thanks. It does not block
+    the page, so it can simply be ignored.
+  -->
+  <div class="tour-prompt" id="tour-prompt" role="region" aria-label="Guided tour" hidden>
+    <p>New here? Take a quick tour of the site.</p>
+    <div class="tour-buttons">
+      <button type="button" id="tour-prompt-start">Start tour</button>
+      <button type="button" class="secondary-btn" id="tour-prompt-dismiss">No thanks</button>
+    </div>
+  </div>
 
   <!-- defer: run the script after the HTML has been parsed -->
   <script src="js/script.js" defer></script>

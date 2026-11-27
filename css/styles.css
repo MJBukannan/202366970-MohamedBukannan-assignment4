@@ -105,12 +105,6 @@ h3 {
   border-bottom: 1px solid var(--color-border);
 }
 
-.logo {
-  font-weight: 700;
-  color: var(--color-text);
-  text-decoration: none;
-}
-
 .nav-links {
   display: flex;
   gap: 1.5rem;
@@ -985,4 +979,57 @@ h3 {
   color: var(--color-text);
   text-decoration: underline;
   background-color: transparent;
+}
+
+/* Take the tour: the accent-coloured version of the header pill, so it is
+   the first thing a visitor notices. Placed after the shared pill rules so
+   its hover colours win over theirs. */
+.tour-button {
+  color: var(--color-on-accent);
+  background-color: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.tour-button:hover,
+.tour-button:focus {
+  color: var(--color-on-accent);
+  background-color: var(--color-accent-dark);
+  border-color: var(--color-accent-dark);
+}
+
+/* First-visit prompt: a small card in the bottom-right corner. It reuses
+   the tour card's .tour-buttons styles for its two buttons. */
+.tour-prompt {
+  position: fixed;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  /* Above the sticky header (10), below the running tour (100+) */
+  z-index: 20;
+  width: min(320px, calc(100% - 2rem));
+  padding: 1.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow);
+  animation: fade-up 0.4s ease;
+}
+
+.tour-prompt[hidden] {
+  display: none;
+}
+
+.tour-prompt p {
+  margin: 0 0 1rem;
+  font-weight: 600;
+}
+
+/* On phones the prompt stretches across the bottom of the screen */
+@media (max-width: 480px) {
+  .tour-prompt {
+    right: 1rem;
+    bottom: 1rem;
+    left: 1rem;
+    width: auto;
+  }
 }

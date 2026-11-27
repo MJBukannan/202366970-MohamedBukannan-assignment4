@@ -20,7 +20,8 @@
                        visits
   10. Weather        - current weather at KFUPM from the Open-Meteo API
   11. Guided tour    - step-by-step walkthrough that highlights each part
-                       of the page
+                       of the page, started from the header button or a
+                       one-time prompt on the first visit
 
    All animation is skipped for visitors who have asked their system for
    reduced motion (see prefersReducedMotion and the CSS media query).
@@ -1336,9 +1337,52 @@ function createTour(steps) {
   return { start: start, close: close };
 }
 
-// Created here; the button that starts it is added in a later step.
-// For now it can be started from the browser console with: tour.start()
+// Created once; started by the Take the tour button or the first-visit
+// prompt (see initTourControls below).
 const tour = createTour(TOUR_STEPS);
+
+// Saved once the visitor has started the tour or said no thanks, so the
+// first-visit prompt is not shown again.
+const TOUR_SEEN_KEY = 'tourSeen';
+
+// How long after the page loads the prompt appears, so it does not pop up
+// while the page is still settling.
+const TOUR_PROMPT_DELAY_MS = 1000;
+
+function initTourControls() {
+  const headerButton = document.getElementById('tour-button');
+  const prompt = document.getElementById('tour-prompt');
+  const promptStart = document.getElementById('tour-prompt-start');
+  const promptDismiss = document.getElementById('tour-prompt-dismiss');
+
+  function hidePrompt() {
+    if (prompt) prompt.hidden = true;
+  }
+
+  // Starting the tour from either place counts as having seen it.
+  function startTour() {
+    storage.set(TOUR_SEEN_KEY, 'true');
+    hidePrompt();
+    tour.start();
+  }
+
+  if (headerButton) headerButton.addEventListener('click', startTour);
+
+  if (!prompt || !promptStart || !promptDismiss) return;
+
+  promptStart.addEventListener('click', startTour);
+
+  promptDismiss.addEventListener('click', function () {
+    storage.set(TOUR_SEEN_KEY, 'true');
+    hidePrompt();
+  });
+
+  // Checked again when the timer fires, in case the visitor used the header
+  // button during the delay.
+  setTimeout(function () {
+    if (storage.get(TOUR_SEEN_KEY) !== 'true') prompt.hidden = false;
+  }, TOUR_PROMPT_DELAY_MS);
+}
 
 /* The script tag uses defer, so the HTML is already parsed by this point. */
 initThemeToggle();
@@ -1351,3 +1395,4 @@ initScrollReveal();
 initVisitTimer();
 initLogin();
 initSectionToggles();
+initTourControls();
