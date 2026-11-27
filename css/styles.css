@@ -100,7 +100,10 @@ h3 {
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
-  padding: 1rem 2rem;
+  /* The side padding grows on screens wider than the page, so the header's
+     contents line up with the 1100px content column below instead of
+     sitting at the far edges of a wide screen. */
+  padding: 1rem max(2rem, calc((100% - var(--max-width)) / 2 + 2rem));
   background-color: var(--color-surface);
   border-bottom: 1px solid var(--color-border);
 }
@@ -673,6 +676,12 @@ h3 {
   gap: 0.5rem;
 }
 
+/* Header pills keep their label on one line instead of wrapping inside
+   the pill when space gets tight */
+.site-header button {
+  white-space: nowrap;
+}
+
 /* ---------- Simulated login dialog ---------- */
 .login-dialog {
   width: min(420px, calc(100% - 2rem));
@@ -800,6 +809,36 @@ h3 {
   display: none;
 }
 
+/* ---------- Two-row header (860px and below) ----------
+   The tour button, five links and two buttons no longer fit on one line,
+   so the header becomes two rows: the buttons on top (tour on the left,
+   Log in / Dark mode on the right) and the links centred underneath.
+   order only changes where the nav is drawn; the HTML order (and so the
+   Tab order) stays the same. */
+@media (max-width: 860px) {
+  .site-header {
+    flex-wrap: wrap;
+    row-gap: 0.75rem;
+    padding: 0.75rem 2rem;
+  }
+
+  .nav {
+    order: 3;
+    flex-basis: 100%;
+  }
+
+  .nav-links {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem 1.25rem;
+  }
+
+  /* The two-row header is taller, so jumped-to headings need more room */
+  html {
+    scroll-padding-top: 120px;
+  }
+}
+
 /* ---------- Tablet (768px and below) ---------- */
 @media (max-width: 768px) {
   .project-grid,
@@ -811,6 +850,11 @@ h3 {
     padding: 3rem 1.5rem;
   }
 
+  /* Same side padding as the sections, so the header lines up with them */
+  .site-header {
+    padding-inline: 1.5rem;
+  }
+
   .about {
     padding-top: 4rem;
     padding-bottom: 4rem;
@@ -820,22 +864,37 @@ h3 {
 /* ---------- Mobile (480px and below) ---------- */
 @media (max-width: 480px) {
   .site-header {
-    flex-direction: column;
+    column-gap: 0.5rem;
     padding: 0.75rem 1rem;
   }
 
-  /* The stacked header is taller now that it also holds the theme toggle,
-     so jumped-to headings need more room to clear it. */
-  html {
-    scroll-padding-top: 155px;
+  /* Slimmer pills so Take the tour, Log in and Dark mode share one row
+     even on the narrowest phones (320px) */
+  .site-header .theme-toggle {
+    padding: 0.35rem 0.65rem;
+    font-size: 0.85rem;
   }
 
-  /* Five links no longer fit in one row on the narrowest phones (320px),
-     so they wrap onto a second, centred line instead of overflowing. */
+  /* Slightly smaller links so all five fit on one line from 375px up */
   .nav-links {
+    gap: 0.5rem 1rem;
+    font-size: 0.95rem;
+  }
+
+  /* On the narrowest phones the five links may still wrap onto a second
+     line, so leave room for that */
+  html {
+    scroll-padding-top: 140px;
+  }
+
+  /* The search box gets its own full-width row, so its placeholder text
+     is not cut off; the sort menu sits underneath */
+  .search-sort {
     flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.5rem 1.25rem;
+  }
+
+  .search-sort .project-search {
+    flex-basis: 100%;
   }
 
   .project-grid,
