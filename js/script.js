@@ -1079,14 +1079,43 @@ const TOUR_STEPS = [
   {
     target: null,
     title: 'Welcome',
-    text: 'This is a quick tour of my portfolio. Use Next and Back to move between steps, or Skip to leave at any time.'
+    text: 'Hi, I\'m Mohamed. This quick tour shows you around my portfolio. Use Next and Back to move, or Skip to leave at any time.'
   },
   {
-    target: '.project-controls',
-    title: 'Find a project',
-    text: 'Filter my projects by category and level, search by title or tag, and sort them by date or name.'
+    target: '.site-header',
+    title: 'Getting around',
+    text: 'Jump to any section from the menu. On the right you can switch to dark mode or log in to your account.'
+  },
+  {
+    target: '.filter-rows',
+    title: 'Filter my projects',
+    text: 'Filter projects based on type and complexity.'
+  },
+  {
+    target: '.search-sort',
+    title: 'Search and sort',
+    text: 'Search by title or tag, and sort by newest, oldest or name.'
+  },
+  {
+    target: '#github-body',
+    title: 'Live from GitHub',
+    text: 'My latest public repositories, loaded live from GitHub.'
+  },
+  {
+    target: '#weather-body',
+    title: 'Right now at KFUPM',
+    text: 'Live weather in Dhahran, where I study. 😊'
+  },
+  {
+    target: '#contact-form',
+    title: 'Get in touch',
+    text: 'Send me a message here. That\'s the tour. Enjoy looking around!'
   }
 ];
+
+// Spacing used to place the spotlight and the card, in pixels.
+const TOUR_PAD = 8;    // between the highlighted part and the spotlight's edge
+const TOUR_GAP = 12;   // between the spotlight, the card and the screen edges
 
 function createTour(steps) {
   // Index of the step on screen; -1 means the tour is closed.
@@ -1142,14 +1171,13 @@ function createTour(steps) {
   }
 
   // Moves the spotlight over the current target and places the card next
-  // to it: below if there is room, otherwise above, otherwise at the bottom
-  // of the screen (for parts taller than the screen).
+  // to it. It tries, in order: below, above, to the right, to the left.
+  // Only if none of those fit (a part taller and wider than the free space)
+  // does the card sit at the bottom of the screen, on top of the part.
   function position() {
     if (current < 0) return;
 
     const target = targetOf(steps[current]);
-    const pad = 8;    // space between the part and the edge of the spotlight
-    const gap = 12;   // space between the spotlight, the card and the screen edge
 
     if (!target) {
       spotlight.hidden = true;
@@ -1166,30 +1194,75 @@ function createTour(steps) {
 
     // getBoundingClientRect gives the part's position on the screen right now.
     const box = target.getBoundingClientRect();
-    spotlight.style.top = (box.top - pad) + 'px';
-    spotlight.style.left = (box.left - pad) + 'px';
-    spotlight.style.width = (box.width + pad * 2) + 'px';
-    spotlight.style.height = (box.height + pad * 2) + 'px';
+    spotlight.style.top = (box.top - TOUR_PAD) + 'px';
+    spotlight.style.left = (box.left - TOUR_PAD) + 'px';
+    spotlight.style.width = (box.width + TOUR_PAD * 2) + 'px';
+    spotlight.style.height = (box.height + TOUR_PAD * 2) + 'px';
 
     const cardHeight = card.offsetHeight;
     const cardWidth = card.offsetWidth;
+    const screenWidth = window.innerWidth;
+    const screenHeight = window.innerHeight;
 
-    let top = box.bottom + pad + gap;
-    if (top + cardHeight > window.innerHeight - gap) {
-      top = box.top - pad - gap - cardHeight;
-    }
-    if (top < gap) {
-      top = window.innerHeight - cardHeight - gap;
+    // Keeps a number between a smallest and a largest value.
+    function clamp(value, min, max) {
+      return Math.min(Math.max(value, min), max);
     }
 
-    // Line the card up with the part's left edge, but keep it on screen.
-    const left = Math.min(
-      Math.max(box.left, gap),
-      window.innerWidth - cardWidth - gap
-    );
+    const below = box.bottom + TOUR_PAD + TOUR_GAP;
+    const above = box.top - TOUR_PAD - TOUR_GAP - cardHeight;
+    const right = box.right + TOUR_PAD + TOUR_GAP;
+    const left = box.left - TOUR_PAD - TOUR_GAP - cardWidth;
+
+    // Lined up with the part's left edge (for above / below) or its top
+    // edge (for left / right), but always kept on screen.
+    const alignedLeft = clamp(box.left, TOUR_GAP, screenWidth - cardWidth - TOUR_GAP);
+    const alignedTop = clamp(box.top, TOUR_GAP, screenHeight - cardHeight - TOUR_GAP);
+
+    let top;
+    let leftEdge;
+
+    if (below + cardHeight <= screenHeight - TOUR_GAP) {
+      top = below;
+      leftEdge = alignedLeft;
+    } else if (above >= TOUR_GAP) {
+      top = above;
+      leftEdge = alignedLeft;
+    } else if (right + cardWidth <= screenWidth - TOUR_GAP) {
+      top = alignedTop;
+      leftEdge = right;
+    } else if (left >= TOUR_GAP) {
+      top = alignedTop;
+      leftEdge = left;
+    } else {
+      top = screenHeight - cardHeight - TOUR_GAP;
+      leftEdge = alignedLeft;
+    }
 
     card.style.top = top + 'px';
-    card.style.left = left + 'px';
+    card.style.left = leftEdge + 'px';
+  }
+
+  // Scrolls the part into view before it is highlighted. If the part and
+  // the card fit on screen together, the part goes just under the sticky
+  // header so the card has room below it. If they do not fit, the part
+  // goes in the middle of the screen and position() finds another place
+  // for the card.
+  function scrollToTarget(target) {
+    const header = document.querySelector('.site-header');
+    const headerHeight = header ? header.offsetHeight : 0;
+    const box = target.getBoundingClientRect();
+    const needed = box.height + TOUR_PAD * 2 + TOUR_GAP * 2 + card.offsetHeight;
+    const behavior = prefersReducedMotion ? 'auto' : 'smooth';
+
+    if (needed <= window.innerHeight - headerHeight) {
+      window.scrollTo({
+        top: window.scrollY + box.top - headerHeight - TOUR_PAD - TOUR_GAP,
+        behavior: behavior
+      });
+    } else {
+      target.scrollIntoView({ block: 'center', behavior: behavior });
+    }
   }
 
   function show(index) {
@@ -1204,12 +1277,7 @@ function createTour(steps) {
     nextButton.textContent = isLast ? 'Finish' : 'Next';
 
     const target = targetOf(step);
-    if (target) {
-      target.scrollIntoView({
-        block: 'center',
-        behavior: prefersReducedMotion ? 'auto' : 'smooth'
-      });
-    }
+    if (target) scrollToTarget(target);
 
     // Placed now, and again on every scroll event while the page moves there.
     position();
