@@ -19,6 +19,8 @@
    9. Show / hide    - every section can be collapsed, remembered between
                        visits
   10. Weather        - current weather at KFUPM from the Open-Meteo API
+  11. Guided tour    - step-by-step walkthrough that highlights each part
+                       of the page
 
    All animation is skipped for visitors who have asked their system for
    reduced motion (see prefersReducedMotion and the CSS media query).
@@ -1057,6 +1059,200 @@ function initWeather() {
 
   loadWeather();
 }
+
+/* --------------------------------------------------------------------------
+   11. Guided tour
+   A step-by-step walkthrough of the page. Each step dims everything except
+   one part of the page (the "spotlight") and shows a small card next to it
+   that explains that part, with Skip / Back / Next buttons.
+
+   How the spotlight works: one empty box is placed exactly over the part
+   being shown, and a very large box-shadow around that box darkens the rest
+   of the screen. The box uses position: fixed (measured from the window,
+   not the page), so it is measured again every time the page scrolls or the
+   window changes size.
+
+   A step with target: null has nothing to point at (the welcome step), so
+   the whole page is dimmed and the card sits in the middle of the screen.
+   -------------------------------------------------------------------------- */
+const TOUR_STEPS = [
+  {
+    target: null,
+    title: 'Welcome',
+    text: 'This is a quick tour of my portfolio. Use Next and Back to move between steps, or Skip to leave at any time.'
+  },
+  {
+    target: '.project-controls',
+    title: 'Find a project',
+    text: 'Filter my projects by category and level, search by title or tag, and sort them by date or name.'
+  }
+];
+
+function createTour(steps) {
+  // Index of the step on screen; -1 means the tour is closed.
+  let current = -1;
+
+  // The parts of the tour are built once and reused for every step.
+  // blocker:   covers the whole page so it cannot be clicked during the tour
+  // spotlight: the box over the highlighted part (its shadow dims the rest)
+  // card:      the explanation with the buttons
+  const blocker = document.createElement('div');
+  blocker.className = 'tour-blocker';
+
+  const spotlight = document.createElement('div');
+  spotlight.className = 'tour-spotlight';
+
+  const card = document.createElement('div');
+  card.className = 'tour-card';
+  card.setAttribute('role', 'dialog');
+  card.setAttribute('aria-labelledby', 'tour-title');
+  card.setAttribute('aria-describedby', 'tour-text');
+
+  const counter = document.createElement('p');
+  counter.className = 'tour-counter';
+
+  const title = document.createElement('h2');
+  title.id = 'tour-title';
+
+  const text = document.createElement('p');
+  text.id = 'tour-text';
+  text.className = 'tour-text';
+
+  const skipButton = document.createElement('button');
+  skipButton.type = 'button';
+  skipButton.className = 'tour-skip';
+  skipButton.textContent = 'Skip tour';
+
+  const backButton = document.createElement('button');
+  backButton.type = 'button';
+  backButton.className = 'secondary-btn';
+  backButton.textContent = 'Back';
+
+  const nextButton = document.createElement('button');
+  nextButton.type = 'button';
+
+  const buttons = document.createElement('div');
+  buttons.className = 'tour-buttons';
+  buttons.append(skipButton, backButton, nextButton);
+
+  card.append(counter, title, text, buttons);
+
+  function targetOf(step) {
+    return step.target ? document.querySelector(step.target) : null;
+  }
+
+  // Moves the spotlight over the current target and places the card next
+  // to it: below if there is room, otherwise above, otherwise at the bottom
+  // of the screen (for parts taller than the screen).
+  function position() {
+    if (current < 0) return;
+
+    const target = targetOf(steps[current]);
+    const pad = 8;    // space between the part and the edge of the spotlight
+    const gap = 12;   // space between the spotlight, the card and the screen edge
+
+    if (!target) {
+      spotlight.hidden = true;
+      blocker.classList.add('tour-blocker--dim');
+      card.classList.add('tour-card--center');
+      card.style.top = '';
+      card.style.left = '';
+      return;
+    }
+
+    spotlight.hidden = false;
+    blocker.classList.remove('tour-blocker--dim');
+    card.classList.remove('tour-card--center');
+
+    // getBoundingClientRect gives the part's position on the screen right now.
+    const box = target.getBoundingClientRect();
+    spotlight.style.top = (box.top - pad) + 'px';
+    spotlight.style.left = (box.left - pad) + 'px';
+    spotlight.style.width = (box.width + pad * 2) + 'px';
+    spotlight.style.height = (box.height + pad * 2) + 'px';
+
+    const cardHeight = card.offsetHeight;
+    const cardWidth = card.offsetWidth;
+
+    let top = box.bottom + pad + gap;
+    if (top + cardHeight > window.innerHeight - gap) {
+      top = box.top - pad - gap - cardHeight;
+    }
+    if (top < gap) {
+      top = window.innerHeight - cardHeight - gap;
+    }
+
+    // Line the card up with the part's left edge, but keep it on screen.
+    const left = Math.min(
+      Math.max(box.left, gap),
+      window.innerWidth - cardWidth - gap
+    );
+
+    card.style.top = top + 'px';
+    card.style.left = left + 'px';
+  }
+
+  function show(index) {
+    current = index;
+    const step = steps[index];
+    const isLast = index === steps.length - 1;
+
+    counter.textContent = 'Step ' + (index + 1) + ' of ' + steps.length;
+    title.textContent = step.title;
+    text.textContent = step.text;
+    backButton.hidden = index === 0;
+    nextButton.textContent = isLast ? 'Finish' : 'Next';
+
+    const target = targetOf(step);
+    if (target) {
+      target.scrollIntoView({
+        block: 'center',
+        behavior: prefersReducedMotion ? 'auto' : 'smooth'
+      });
+    }
+
+    // Placed now, and again on every scroll event while the page moves there.
+    position();
+  }
+
+  function start() {
+    if (current >= 0) return;   // already running
+
+    document.body.append(blocker, spotlight, card);
+    window.addEventListener('scroll', position, { passive: true });
+    window.addEventListener('resize', position);
+    show(0);
+  }
+
+  function close() {
+    current = -1;
+    blocker.remove();
+    spotlight.remove();
+    card.remove();
+    window.removeEventListener('scroll', position);
+    window.removeEventListener('resize', position);
+  }
+
+  nextButton.addEventListener('click', function () {
+    if (current === steps.length - 1) {
+      close();
+    } else {
+      show(current + 1);
+    }
+  });
+
+  backButton.addEventListener('click', function () {
+    if (current > 0) show(current - 1);
+  });
+
+  skipButton.addEventListener('click', close);
+
+  return { start: start, close: close };
+}
+
+// Created here; the button that starts it is added in a later step.
+// For now it can be started from the browser console with: tour.start()
+const tour = createTour(TOUR_STEPS);
 
 /* The script tag uses defer, so the HTML is already parsed by this point. */
 initThemeToggle();

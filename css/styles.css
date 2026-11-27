@@ -858,3 +858,122 @@ h3 {
     align-self: stretch;
   }
 }
+
+/* ---------- Guided tour ----------
+   Built by js/script.js (section 11). Three layers on top of the page:
+   the blocker stops clicks on the page, the spotlight's huge shadow dims
+   everything except the highlighted part, and the card sits on top. */
+.tour-blocker {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+}
+
+/* The welcome step has nothing to highlight, so the blocker dims the page */
+.tour-blocker--dim {
+  background-color: rgba(15, 23, 42, 0.6);
+}
+
+.tour-spotlight {
+  position: fixed;
+  z-index: 101;
+  border-radius: var(--radius);
+  box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.6);
+  /* Clicks pass through the spotlight to the blocker underneath */
+  pointer-events: none;
+}
+
+.tour-spotlight[hidden] {
+  display: none;
+}
+
+.tour-card {
+  position: fixed;
+  z-index: 102;
+  width: min(340px, calc(100% - 24px));
+  padding: 1.25rem 1.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow);
+}
+
+/* Welcome step: card in the middle of the screen */
+.tour-card--center {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.tour-counter {
+  margin: 0 0 0.25rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-accent);
+}
+
+.tour-card h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.2rem;
+}
+
+.tour-text {
+  margin: 0 0 1rem;
+  font-size: 0.95rem;
+}
+
+.tour-buttons {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.tour-buttons button {
+  padding: 0.5rem 1.1rem;
+  border: none;
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--color-on-accent);
+  background-color: var(--color-accent);
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.tour-buttons button:hover,
+.tour-buttons button:focus {
+  background-color: var(--color-accent-dark);
+}
+
+.tour-buttons button[hidden] {
+  display: none;
+}
+
+/* Outlined version, for Back */
+.tour-buttons .secondary-btn {
+  color: var(--color-accent);
+  background-color: transparent;
+  box-shadow: inset 0 0 0 1px var(--color-accent);
+}
+
+.tour-buttons .secondary-btn:hover,
+.tour-buttons .secondary-btn:focus {
+  color: var(--color-on-accent);
+}
+
+/* Skip is a plain text link on the far left, so it is less prominent */
+.tour-buttons .tour-skip {
+  margin-right: auto;
+  padding-left: 0;
+  padding-right: 0;
+  color: var(--color-muted);
+  background-color: transparent;
+}
+
+.tour-buttons .tour-skip:hover,
+.tour-buttons .tour-skip:focus {
+  color: var(--color-text);
+  text-decoration: underline;
+  background-color: transparent;
+}
