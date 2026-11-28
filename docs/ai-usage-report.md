@@ -1,142 +1,146 @@
 # AI Usage Report
 
-SWE 363 — Assignment 3: Advanced Functionality · Mohamed AlJawad Bukannan (202366970)
+SWE 363 — Assignment 4: Personal Web Application · Mohamed AlJawad Bukannan (202366970)
 
 ## Tools Used & Use Cases
 
 I used one AI tool for this assignment: **Claude (Opus 5.5, Anthropic)**, in
-one long conversation over two days (November 20–21, 2026). Claude could read
-my course folder and my repository, run commands in the repository, and test the
-site in a headless browser. I used it for:
+one conversation over two days (November 27–28, 2026). Claude could read my
+course folder and my repository, run commands in the repository, test the site
+in a headless browser, open the live site in a browser, and search the web. I
+used it for:
 
-- **Planning.** Finding which assignment was due, reading the Assignment 3
-  guideline against my Assignment 2 site, and listing which requirements still
-  needed new work. It also synced my course notes with the course repository and
-  kept a requirements-and-plan note in my notes vault up to date.
-- **Code generation.** Writing each feature after I had approved its plan.
-- **Explanation.** Explaining what changed in each file and how the code works
-  (for example, how a sort compare function works, and why the timer uses
-  `performance.now()`), and explaining tools I had not used before, such as
-  Lighthouse.
-- **Testing and debugging.** Running each feature in a headless browser with the
-  APIs mocked to force success, error and timeout states, and checking several
-  screen widths. This found bugs that I then had fixed (see below).
-- **Documentation support.** Drafting the README, the technical documentation
-  and this report, which I then reviewed and edited.
+- **Planning.** Finding that Portfolio Assignment 4 was the new assignment,
+  syncing my course notes with the course repository, listing the
+  requirements, and proposing a step-by-step plan, which I changed before we
+  started.
+- **Code generation.** Writing the guided tour in four parts (engine, steps,
+  button and first-visit prompt, keyboard and phone layout), the bug fixes I
+  reported, the responsive header fixes, and the icon and link preview tags,
+  each after I had approved its plan.
+- **Explanation.** Explaining what each change does and how it works; for
+  example, after the first part of the tour I asked for a full explanation of
+  the code before moving on.
+- **Ideas and research.** Suggesting ideas for the innovation feature, and
+  finding free stock photos for my projects.
+- **Images.** Cropping, resizing and compressing the project photos I chose,
+  and generating the MJ icons and the link preview card.
+- **Testing.** Running the site in a headless browser at ten screen widths and
+  both themes, checking the tour's keyboard and focus behaviour, and checking
+  the live site after I deployed it.
+- **Documentation support.** Drafting the README, the technical
+  documentation, the user guide and this report, which I then reviewed and
+  edited.
 - **Git.** Making the commits (each with an `Assisted-by` line) once I had
-  checked the feature and said so.
+  checked the change and said so. I pushed them and turned on GitHub Pages
+  myself.
 
 ## Benefits & Challenges
 
 **Benefits**
 
-- **Working in small, checkable steps.** For every feature I asked Claude to
-  tell me the requirement first, then the plan. I would critique the plan and
-  add my input, and Claude wrote code only after I confirmed. That made each
-  change small enough to read and test before it was committed, and gave the
-  repository one clear commit per feature.
-- **Testing I would not have done by hand.** The automated runs forced cases
-  that are hard to produce manually: GitHub refusing requests, the weather API
-  never answering, a 320px-wide phone, a saved setting with an invalid value.
-- **Faster explanations.** When I did not understand something, such as what a
-  piece of CSS did or why my first Lighthouse score was low, I got a focused
-  explanation instead of searching through documentation.
+- **Small, reviewable steps.** We worked one step at a time: for each one I
+  saw the plan, changed it if needed, and only then let code be written. I then
+  tested the change and asked for the commit, so the repository has one clear
+  commit per change.
+- **Ideas I could choose from.** For the innovation feature I got two rounds of
+  ideas with the effort each needed, and chose the guided tour.
+- **Testing at many sizes.** Automated runs checked the layout at ten widths
+  from 320px to 1920px in both themes, which found the squashed header on
+  tablets and the cut-off search box on small phones.
 
 **Challenges**
 
-- **The AI did too much at once at first.** Its first answer built every
-  feature in one go before I had agreed to any of them. I could not review that
-  properly, so I had the folder reset to my Assignment 2 code and rebuilt the
-  features one at a time. This allowed me to be in the loop while developing my
-  code, and not have the AI do everything instead of me.
-- **It filled in facts about me with guesses.** It first guessed the dates and
-  levels of my projects. I asked it to check the real information in my files,
-  and it found the submission dates in my term folders; I defined the levels
-  myself.
-- **Its code had bugs that only testing showed.** One edit put the level check
-  inside the category check, so the level filter never ran; the image size
-  change stretched the project images; the empty-search message no longer made
-  sense with two filters; and the new Weather link made the page scroll sideways
-  on 320px phones. Each was caught by testing and fixed before committing.
-- **Results needed interpreting.** My first Lighthouse run gave 41 for
-  Performance. It turned out to be caused by my Chrome extensions, not the site;
-  in an Incognito window it scored 100.
+- **It moved too fast at first.** Early on it talked about several steps at
+  once and started on a step before I had agreed to it. I told it to slow down
+  and go one step at a time, and to wait for my answer before changing or
+  committing anything.
+- **Its testing missed two real bugs, which I found in Safari.** The tour's
+  highlight was invisible in dark mode, because the dimming colour was almost
+  the same as the dark background; and when my sections were hidden, the tour
+  pointed at the top-left corner instead of the section. The automated tests
+  had only run in light mode with every section showing. Both were fixed after
+  I reported them with a screenshot.
 
 ## Learning Outcomes
 
-- **Combining several filters with a sort.** Building the grid as a pipeline
-  (category, then level, then search, then sort) with `filter()` and `sort()`,
-  and how a compare function decides the order. I also learned that dates
-  written as `'YYYY-MM'` sort correctly as plain text, and why we kept the month
-  (two of my projects are from 2025).
-- **Selecting by data attributes.** Telling the category and level buttons
-  apart with `[data-filter]` and `[data-level]` even though they share a class.
-- **State in the browser.** The difference between `localStorage` (kept
-  between visits) and `sessionStorage` (kept for the tab), saving a list as
-  JSON, and checking a saved value before trusting it.
-- **Timing.** Using the `visibilitychange` event to pause the timer, and
-  measuring time with `performance.now()` because browsers slow down timers in
-  background tabs.
-- **Requests.** Using `AbortController` to give up on a slow request, checking
-  `response.ok` because `fetch` does not fail on HTTP errors, and caching API
-  answers so reloads do not use up GitHub's rate limit.
-- **The native `<dialog>` element**, which handles focus, the dimmed background
-  and the Escape key without extra code.
-- **CSS details.** Why a flex item needs `min-width: 0` to shrink, why an
-  image's `height` attribute needs `height: auto` in the CSS to keep its aspect
-  ratio, and merging repeated rules into one shared rule.
-- **Lighthouse.** What its four scores measure, and that extensions can distort
-  the result, so it should be run in Incognito.
-- **Workflow.** Asking for the requirement and the plan before any code is
-  written, and testing before committing, is a better way to work with AI than
-  letting it build everything at once.
+- **Building an overlay that highlights one element.** A box placed over the
+  element with a very large `box-shadow` darkens everything around it, without
+  cutting a hole in an overlay.
+- **Positioning against the window.** `getBoundingClientRect()` gives an
+  element's position on screen, and anything with `position: fixed` has to be
+  measured again on every `scroll` and `resize` event.
+- **Hidden elements have no size.** An element inside something with `hidden`
+  reports a 0×0 box at the top-left, which is why the tour pointed at the
+  corner; `element.closest('[hidden]')` finds the hidden ancestor.
+- **Colour depends on the theme.** A colour that works in light mode can
+  disappear in dark mode, so it should be a theme token, tested in both themes.
+- **Focus management.** `tabIndex = -1` lets a script focus a non-button
+  element, `aria-modal` tells screen readers to ignore the page behind a dialog,
+  focus can be kept inside a card by handling Tab, and returning focus to the
+  button that opened something matters for keyboard users.
+- **Responsive layout with Flexbox.** `flex-wrap`, `order` and
+  `flex-basis: 100%` turn a one-row header into two rows without changing the
+  HTML, and `max()` with `calc()` lines the header up with the content on wide
+  screens.
+- **Images for the web.** Cropping to the shape they are shown in, resizing to
+  about twice the displayed size, and saving as WebP took each photo from
+  380–970 KB to about 40 KB.
+- **Icons and link previews.** Why a site needs an SVG icon, a PNG fallback and
+  an `apple-touch-icon`; that Safari does not show tab icons for local files;
+  and that Open Graph tags need full addresses because other apps read them.
+- **Deployment.** Publishing with GitHub Pages from the `main` branch, and
+  running Lighthouse on the live site.
 
 ## Responsible Use & Modifications
 
-I did not hand in AI output without checking it and adding my own changes and
-fixes when appropriate. For every feature I critiqued and approved the plan,
-Claude explained each change, I went over the code, ran the site and tried the
-feature myself, added any necessary fixes, and only then asked for the commit.
-The decisions about what to build were mine, and I changed or corrected the
-AI's suggestions where they did not fit:
+I did not hand in AI output that wasn't either modified or verified by me. For every step I reviewed and
+approved the plan, read the explanation of the change, tested it in my own
+browser, added fixes in the plan and output and only then asked for the commit. The decisions were mine, and I
+changed the AI's suggestions where they did not fit:
 
-- **Reset the first draft** so each feature was rebuilt and reviewed separately.
-- **Chose the features.** I picked the three complex-logic features; replaced
-  the suggested name box with a **simulated login that then asks for the
-  name** (one of the guideline's own examples); added Hide/Show to **every**
-  section, not only GitHub; and kept both the new weather API and the GitHub
-  upgrades.
-- **Defined the project levels myself.** Claude suggested Beginner and Advanced
-  with my Java project as Advanced. I defined three levels with my own
-  meanings — Beginner (logic without a user interface), Medium (a full front end
-  without a back end) and Hard (low-level logic gates) — which moved TermFS to
-  Beginner, and I wrote the three messages.
-- **Used real data.** The project dates come from my actual submission files.
-  I also considered showing only the year, and decided to keep the month after
-  seeing that two projects share a year.
-- **Changed the layout and details.** I asked for the two filter rows to be
-  stacked, the weather section to sit above the contact form, the timer to show
-  hours as `1h 2m 34s`, and decided the login accepts any non-empty details and
-  that logging out forgets the name.
-- **Asked for explanations** of every change in the CSS and JavaScript before
-  approving commits.
-- **Tested it myself** in Chrome and Safari, ran Lighthouse on mobile and
-  desktop, and corrected the technical documentation's testing section after
-  testing in Safari.
+- **Set the pace.** I stopped the AI when it moved ahead, and had every step
+  planned and agreed before any code, and every commit made only when I asked.
+- **Chose the feature.** I asked for more ideas before choosing the guided tour.
+- **Rewrote the tour text.** I rewrote six of the seven step texts in my own
+  words.
+- **Found and reported bugs.** I tested the tour in Safari and found the dark
+  mode and hidden-section bugs, and decided that sections the tour opens should
+  stay open.
+- **Changed the design.** I moved the tour button to where my name was in the
+  header (my name is already the About heading), chose MJ for the icon, and
+  decided the project cards should have no links because the projects have no
+  public repositories.
+- **Chose the photos.** I found the calendar and FPGA photos on Unsplash myself
+  and chose the terminal photo from the AI's suggestions.
+- **Kept things simple where I preferred.** I kept the contact form front-end
+  only, skipped smaller phone images, and left the third project card on its own
+  row on tablets.
+- **Deployed and verified it myself.** I pushed the commits, turned on GitHub
+  Pages, ran Lighthouse on the live site (100 on mobile and desktop), and tested
+  the link preview.
 
 Every AI-assisted commit ends with `Assisted-by: Claude Opus 5.5 (Anthropic)`.
-The full conversation and the AI's intermediate output are in the AI Evidence
-ZIP submitted on Blackboard.
+The project photos are not AI-generated; they are Unsplash photos credited in
+the README. The full conversation and the AI's intermediate output are in the AI
+Evidence ZIP submitted on Blackboard.
+
+## AI use for the presentation
+
+*To be completed after the presentation is made: which AI tools, if any, were
+used for the slides, script, voice-over or video editing.*
 
 ## Usage Log
 
 | ID | Tool (model) | Date | Purpose | Files affected | What you changed and how you verified it |
 |----|--------------|------|---------|----------------|------------------------------------------|
-| C01 | Claude Opus 5.5 (Anthropic) | 2026-11-20 to 2026-11-21 | Planned the assignment against the guideline; wrote every Assignment 3 feature one at a time after I approved each plan (storage helper, sort, level selector, visit timer, simulated login, show/hide sections, shared fetch helper with cache and timeout, weather API, performance changes, small-screen nav fix); explained each change; tested in a headless browser; explained Lighthouse and diagnosed my first low score; drafted the README, technical documentation and this report; made the commits | `index.html`, `js/script.js`, `css/styles.css`, `README.md`, `docs/technical-documentation.md`, `docs/ai-usage-report.md`; removed `assets/images/.gitkeep` | Reset the all-at-once first draft and rebuilt feature by feature; defined the Beginner/Medium/Hard levels and wrote their messages; chose the login-then-name flow, Hide/Show on every section, weather above Contact, stacked filter rows and the hour format; kept month dates from my real submission files. Verified each feature by reading the code myself and running it in both Chrome and Safari before its commit; ran Lighthouse in Incognito (100 in all four categories on mobile and desktop), and reviewed the documentation |
-| A01 | Claude Opus 5.5 (Anthropic) | 2026-11-20 to 2026-11-21 | Code: the AI's first draft that built every feature at once, and the final code | `index.html`, `js/script.js`, `css/styles.css` | Did not accept the all-at-once draft: had the folder reset to my Assignment 2 code and every feature rebuilt one at a time, with my changes to each plan (the login-then-name flow, my three levels and their messages, Hide/Show on every section, stacked filter rows, the hour format, weather above Contact). The final version is the code as submitted. Verified each feature in Chrome and Safari before its commit |
-| A02 | Claude Opus 5.5 (Anthropic) | 2026-11-21 | README: the AI's draft and the final version | `README.md` | Reviewed it against the site; once I had tested the site in Safari, I had Safari added to the browser support section |
-| A03 | Claude Opus 5.5 (Anthropic) | 2026-11-21 | Technical documentation: the AI's draft and the final version | `docs/technical-documentation.md` | Changed the manual testing section to include Safari after testing it myself; checked the requirement map and feature descriptions against the code |
-| A04 | Claude Opus 5.5 (Anthropic) | 2026-11-21 | This report: the AI's draft and the final version | `docs/ai-usage-report.md` | Rewrote parts in my own words to describe how I worked: critiquing each plan and adding my input before any code was written, staying in the loop instead of letting the AI do everything, and reviewing the code myself before each commit |
+| C01 | Claude Opus 5.5 (Anthropic) | 2026-11-27 to 2026-11-28 | Found the new assignment and synced my course notes; planned the assignment step by step; suggested innovation ideas; wrote the guided tour in four parts and fixed the two bugs I reported; added the icons, project photos, link preview and responsive header fixes; tested in a headless browser and on the live site; drafted the documentation; made the commits | `index.html`, `js/script.js`, `css/styles.css`, `assets/icons/*`, `assets/images/*`, `README.md`, `docs/*.md`; removed `assets/images/project-placeholder.svg` | Changed the plan to go one step at a time with my approval before every change and commit; chose the guided tour; rewrote the tour text; moved the tour button to where my name was; chose MJ and the photos. Verified each step by reading the explanation and testing it in Safari before its commit; found the dark-mode and hidden-section bugs this way; pushed, deployed, and ran Lighthouse on the live site (100 on mobile and desktop) |
+| A01 | Claude Opus 5.5 (Anthropic) | 2026-11-27 | Code: the guided tour (first version and final version), header and search layout fixes | `js/script.js`, `css/styles.css`, `index.html` | Rewrote the step texts; moved the tour button into the header in place of my name; reported the invisible dark-mode highlight and the corner bug with hidden sections, which were fixed; chose to keep opened sections open. Tested every part in Safari and Chrome before its commit |
+| A02 | Claude Opus 5.5 (Anthropic) | 2026-11-27 | Images: the MJ icons and the link preview card (AI-generated), and the crops of the Unsplash photos I chose | `assets/icons/*`, `assets/images/*` | Chose the initials MJ; chose the photos; checked the icon on the live site and the preview card by sharing the link |
+| A03 | Claude Opus 5.5 (Anthropic) | 2026-11-28 | README: the AI's draft and the final version | `README.md` | Improved the wording; fixed inacurate or missed info; made it simpler and easier to understand. |
+| A04 | Claude Opus 5.5 (Anthropic) | 2026-11-28 | Technical documentation: the AI's draft and the final version | `docs/technical-documentation.md` | Reviewed it against the code and made sure I agree with what is written  |
+| A05 | Claude Opus 5.5 (Anthropic) | 2026-11-28 | User guide: the AI's draft and the final version | `docs/user-guide.md` | Decided it should be a separate file; reviewed it against the code and made sure I agree with what is written |
+| A06 | Claude Opus 5.5 (Anthropic) | 2026-11-28 | This report: the AI's draft and the final version | `docs/ai-usage-report.md` | Reviewed and added things that the AI was not aware of. |
 
 ## Declaration
 
@@ -144,4 +148,4 @@ ZIP submitted on Blackboard.
 
 Name: Mohamed AlJawad Bukannan
 Student ID: 202366970
-Date: November 21, 2026
+Date: 28 Nov, 2026
