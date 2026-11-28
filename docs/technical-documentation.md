@@ -1,10 +1,14 @@
 # Technical Documentation
 
 Personal portfolio website built for SWE 363 (Web Engineering and Development),
-Assignment 3: Advanced Functionality. It extends the Assignment 1 and 2 site.
-The site is still a single static page with no build step, no dependencies and
-no backend; the only outside services it talks to are the public GitHub API and
-the Open-Meteo weather API.
+Assignment 4: Personal Web Application. It is the final version of the site
+built across Assignments 1–3, and is deployed on GitHub Pages:
+<https://mjbukannan.github.io/202366970-MohamedBukannan-assignment4/>.
+
+The site is a single static page with no build step, no dependencies and no
+backend; the only outside services it talks to are the public GitHub API and
+the Open-Meteo weather API. How to *use* the site is covered separately in the
+[user guide](user-guide.md); this document explains how it works.
 
 ## Contents
 
@@ -15,51 +19,64 @@ the Open-Meteo weather API.
 5. [Responsive design](#responsive-design)
 6. [Theming](#theming)
 7. [JavaScript features](#javascript-features)
-8. [What the site remembers](#what-the-site-remembers)
-9. [Animations and reduced motion](#animations-and-reduced-motion)
-10. [Accessibility](#accessibility)
-11. [Performance](#performance)
-12. [Browser and device testing](#browser-and-device-testing)
-13. [Known limitations](#known-limitations)
+   (including the new [guided tour](#11-guided-tour-createtour-inittourcontrols))
+8. [Images, icons and link preview](#images-icons-and-link-preview)
+9. [What the site remembers](#what-the-site-remembers)
+10. [Animations and reduced motion](#animations-and-reduced-motion)
+11. [Accessibility](#accessibility)
+12. [Performance](#performance)
+13. [Deployment](#deployment)
+14. [Browser and device testing](#browser-and-device-testing)
+15. [Known limitations](#known-limitations)
 
 ## Requirement map
 
-Where each Assignment 3 requirement is implemented (all functions are in
-`js/script.js`):
+Where each Assignment 4 requirement is met:
 
-| Requirement | Feature | Where |
+| Requirement | How it is met | Where |
 |---|---|---|
-| API integration | Live weather at KFUPM from Open-Meteo | `initWeather()`, `WEATHER_URL`, `describeWeather()`; `#weather` section in `index.html` |
-| API integration | Latest GitHub repositories, now cached and with a timeout | `initGitHubRepos()`; `#github` section |
-| API integration | Shared request handling and friendly error messages with Retry | `fetchJSON()`, `friendlyError()`, `showStatusError()` |
-| Complex logic | Sort (Newest / Oldest / Title A–Z) combined with filter and search | `SORTERS`, `render()` in `initProjects()`; `#project-sort` |
-| Complex logic | Level selector with a different message per level | `LEVELS`, `setLevel()`, `matches()`; `.filter-btn[data-level]`, `#level-message` |
-| Complex logic | Visit timer that pauses while the tab is hidden | `initVisitTimer()`; `#visit-timer` in the footer |
-| State management | Simulated login, then the visitor's name; greeting and contact form pre-fill; log out | `initLogin()`; `#login-button`, `#login-dialog`, `#greeting` |
-| State management | Hide / Show on every section, remembered | `initSectionToggles()`; `[data-toggle]` buttons and `*-body` wrappers |
-| State management | Category, level, sort and theme remembered | `storage` helper; keys listed in [What the site remembers](#what-the-site-remembers) |
-| Performance | Lazy images with reserved size, `preconnect`, response caching, merged CSS, Lighthouse 100 | `createCard()`; `<head>` in `index.html`; [Performance](#performance) |
+| Complete application, deployed | All features from Assignments 1–3 plus the guided tour, live on GitHub Pages | [Deployment](#deployment) |
+| Responsive and polished | Layout checked from 320px to 1920px; two-row header below 860px; search on its own row on small phones; header aligned with the content on wide screens | [Responsive design](#responsive-design) |
+| Professional quality: errors handled gracefully | Both APIs time out after 8 seconds and show a friendly message with Retry; the form validates every field; storage failures never break the page | [Fetch helper](#0b-fetch-helper-fetchjson), [Contact form](#2-contact-form-validation-initcontactform), [Storage helper](#0-storage-helper-storage) |
+| Professional quality: performance | Real photos compressed to about 40 KB WebP and lazy-loaded; Lighthouse 100 on the live site | [Performance](#performance) |
+| Professional quality: cross-browser | Tested in Safari and Chrome, and automatically in Chromium at ten widths | [Browser and device testing](#browser-and-device-testing) |
+| Innovation | Guided tour with spotlight, first-visit prompt, keyboard support and phone layout | [11. Guided tour](#11-guided-tour-createtour-inittourcontrols) |
+| Code quality | One `init` function per feature, shared helpers, comments throughout; no unused CSS, functions or files | [JavaScript features](#javascript-features), [Performance](#performance) |
+| Documentation | `README.md`, this file, [`user-guide.md`](user-guide.md) and [`ai-usage-report.md`](ai-usage-report.md) | `docs/` |
+| Presentation | Slides and video | `presentation/` |
 
-Features carried over from Assignments 1 and 2 (theme, contact form, scroll
-spy, projects from data with filter and search, GitHub section, scroll reveal,
-animations, reduced motion) are described below as well, with the parts that
-changed in Assignment 3 called out.
+Features carried over from Assignments 1–3 (theme, contact form, scroll spy,
+projects with filter, level, search and sort, GitHub and weather sections,
+simulated login, Hide/Show, visit timer, animations, reduced motion) are
+described below as well, with the parts that changed in Assignment 4 called
+out.
 
 ## File structure
 
 ```
-202366970-MohamedBukannan-assignment3/
+202366970-MohamedBukannan-assignment4/
 ├── index.html                       Single page: About, Projects, GitHub, Weather, Contact
 ├── css/
 │   └── styles.css                   All styling, organised by component
 ├── js/
 │   └── script.js                    All interactivity, one init function per feature
 ├── assets/
+│   ├── icons/
+│   │   ├── favicon.svg              Tab icon (MJ)
+│   │   ├── favicon-32.png           Tab icon for browsers without SVG icons
+│   │   └── apple-touch-icon.png     iPhone / iPad home-screen icon (180px)
 │   └── images/
-│       └── project-placeholder.svg  Placeholder used by the project cards
+│       ├── termfs-terminal.webp     Project photos, 800x450
+│       ├── classroom-reservation.webp
+│       ├── queue-fpga.webp
+│       └── og-preview.png           Link preview card, 1200x630
 ├── docs/
-│   ├── ai-usage-report.md           How AI tools were used
-│   └── technical-documentation.md   This file
+│   ├── user-guide.md                How to use the site
+│   ├── technical-documentation.md   This file
+│   └── ai-usage-report.md           How AI tools were used
+├── presentation/
+│   ├── slides.pdf
+│   └── demo-video.mp4
 ├── README.md
 └── .gitignore
 ```
@@ -71,7 +88,7 @@ live in one file, with comment headers dividing each file into sections.
 
 | Element | Purpose |
 |---|---|
-| `<header class="site-header">` | Sticky bar: name, navigation, **Log in** and **Dark mode** buttons (in `.header-actions`) |
+| `<header class="site-header">` | Sticky bar: the **Take the tour** button (`#tour-button`, where the site name used to be; the name is already the About heading), navigation, and the **Log in** and **Dark mode** buttons (in `.header-actions`) |
 | `<nav class="nav">` | Anchor links to About, Projects, GitHub, Weather and Contact |
 | `<dialog id="login-dialog">` | The simulated login window, with two forms: `#login-form` (step 1) and `#name-form` (step 2) |
 | `<section id="about">` | Name, tagline, intro paragraph and the `#greeting` line shown after login |
@@ -80,6 +97,7 @@ live in one file, with comment headers dividing each file into sections.
 | `<section id="weather">` | `#weather-status` for loading and error messages, the `#weather-card` filled by JavaScript, and the Open-Meteo credit |
 | `<section id="contact">` | Contact form (front-end only) |
 | `<footer class="site-footer">` | Copyright line and the `#visit-timer` line |
+| `<div id="tour-prompt">` | The first-visit *"New here? Take a quick tour"* card, `hidden` until the script shows it |
 
 **Every section has the same shape.** The heading and its Hide/Show button sit
 together in a `.section-head`, and everything else in the section is wrapped in
@@ -106,7 +124,11 @@ Two scripts are loaded: a small inline script in `<head>` that applies the
 colour theme before the first paint (see [Theming](#theming)), and
 `js/script.js` with `defer`, so it runs after the HTML is parsed without
 blocking rendering. `<head>` also has two `preconnect` hints for the API hosts
-(see [Performance](#performance)).
+(see [Performance](#performance)), the icon links and the Open Graph tags (see
+[Images, icons and link preview](#images-icons-and-link-preview)).
+
+The guided tour's overlay, spotlight and card are **not** in the HTML: the
+script builds them once and only adds them to the page while the tour runs.
 
 ## CSS approach
 
@@ -153,34 +175,65 @@ styling for the `hidden` attribute. One global rule makes `hidden` always win:
 }
 ```
 
+**Tour styles.** The tour's dimming colour is a token too, `--tour-dim`, with
+a different value per theme (see [Theming](#theming)), and the spotlight's
+outline uses `--color-accent`, so the tour needed no theme-specific rules.
+
 **Layout.** Flexbox for one-dimensional rows (header, filter rows, search and
 sort, tag lists, dialog buttons, weather card); CSS Grid for the two card grids
 (`.project-grid` and `.repo-list`).
 
 ## Responsive design
 
-Two `max-width` breakpoints, so desktop is the default and each query narrows
-it:
+Desktop is the default and each `max-width` query narrows it:
 
-| Width | Project grid and repo list | Header | Filter rows, search and sort |
+| Width | Header | Project grid and repo list | Search and sort |
 |---|---|---|---|
-| Above 768px | 3 columns | Row | Two button rows stacked on the left, search and sort on the right |
-| 768px and below | 2 columns | Row | Same, the search box narrower |
-| 480px and below | 1 column | Stacked; nav links wrap onto two centred lines | Search and sort move below the buttons and share one row |
+| Above 860px | One row: tour button, links, Log in / Dark mode | 3 columns | Right of the filter buttons |
+| 860px and below | **Two rows**: buttons on top (tour on the left, Log in / Dark mode on the right), links centred underneath | 3 columns | Right of the filter buttons |
+| 768px and below | Same, with the same side padding as the sections | 2 columns | Same, the search box narrower |
+| 480px and below | Same two rows, with slimmer pills and slightly smaller links | 1 column | **Search box on its own full-width row**, sort menu underneath |
 
-The two button rows sit in a `.filter-rows` column, and search and sort sit
-together in `.search-sort`. The controls bar uses `flex-wrap`, so on a narrow
-screen `.search-sort` drops below the buttons instead of overflowing. The
-search box has `min-width: 0`; without it a flex item will not shrink below its
-content width, and on a phone it pushed the sort menu past the screen edge.
+**The two-row header (new in Assignment 4).** In Assignment 3 the header
+switched to a stacked column below 480px, and with the tour button added that
+became four rows (192px of a phone screen). Between 480px and 860px the pills
+also wrapped their labels onto two lines. Now, below 860px, the header uses
+`flex-wrap: wrap` and moves the navigation to its own row with `order: 3` and
+`flex-basis: 100%`:
 
-The navigation gained a fifth link (Weather) in Assignment 3, which made it
-366px wide, too wide for a 320px phone. Below 480px the links now use
-`flex-wrap: wrap` and `justify-content: center`, so they wrap onto a second,
-centred line instead of making the page scroll sideways.
+```css
+@media (max-width: 860px) {
+  .site-header { flex-wrap: wrap; row-gap: 0.75rem; }
+  .nav { order: 3; flex-basis: 100%; }
+}
+```
+
+`order` only changes where the links are drawn; the HTML order, and so the Tab
+order, stays the same. Header labels have `white-space: nowrap`, so a pill never
+wraps its text. On a 375px phone the header is now 96px tall; at 320px the five
+links need two lines and it is 129px.
+
+**Wide screens.** On screens wider than the page, the header's side padding
+grows so its contents line up with the 1100px content column instead of
+sitting at the far edges:
+
+```css
+padding: 1rem max(2rem, calc((100% - var(--max-width)) / 2 + 2rem));
+```
+
+**Jumping to a section.** `scroll-padding-top` on `<html>` keeps a jumped-to
+heading below the sticky header; its value follows the header height at each
+breakpoint (80px, 120px, 140px).
+
+The search box keeps `min-width: 0`; without it a flex item will not shrink
+below its content width, and on a phone it pushed the sort menu past the screen
+edge. Below 480px it now takes a full row, so its placeholder is never cut off.
 
 The weather card is a flex row with a maximum width of 480px, so it stays
 compact on desktop and fills the width on a phone.
+
+The tour has its own small-screen behaviour, described in
+[11. Guided tour](#11-guided-tour-createtour-inittourcontrols).
 
 ## Theming
 
@@ -220,6 +273,12 @@ same reason the submit button's text colour became a token
 (`--color-on-accent`): white on light teal is unreadable, so the dark theme
 switches that text to the dark background colour instead.
 
+**Tour dimming.** The tour first dimmed the page with the light theme's navy
+at 60%. In dark mode that is almost the same colour as the page background, so
+nothing looked highlighted (found while testing in Safari). The dimming colour
+is now a token: navy at 60% in light mode and near-black at 75% in dark mode,
+with a 3px accent outline around the highlighted part in both.
+
 `color-scheme: dark` is also set, which tells the browser to draw its own
 elements — scrollbars, focus rings, form-control internals — in dark mode
 rather than leaving them light.
@@ -233,18 +292,19 @@ to the markup cannot crash the rest of the page.
 
 | # | Section | Status |
 |---|---|---|
-| 0 | `storage` helper | New in A3 |
-| 0b | `fetchJSON`, `friendlyError`, `showStatusError` | New in A3 |
+| 0 | `storage` helper | A3 |
+| 0b | `fetchJSON`, `friendlyError`, `showStatusError` | A3 |
 | 1 | Theme toggle | A1, now uses `storage` |
 | 2 | Contact form | A1 |
 | 3 | Scroll spy | A1 |
-| 4 | Projects: filter, level, search, sort | A2, level and sort new in A3 |
+| 4 | Projects: filter, level, search, sort | A2, level and sort A3, photos A4 |
 | 5 | Latest on GitHub | A2, now uses `fetchJSON` |
 | 6 | Scroll reveal | A2 |
-| 7 | Visit timer | New in A3 |
-| 8 | Simulated login | New in A3 |
-| 9 | Show / hide sections | New in A3 |
-| 10 | Weather | New in A3 |
+| 7 | Visit timer | A3 |
+| 8 | Simulated login | A3 |
+| 9 | Show / hide sections | A3, now also opened by the tour |
+| 10 | Weather | A3 |
+| 11 | Guided tour | **New in A4** |
 
 All text that comes from data — project fields, the visitor's name and,
 especially, API responses — is inserted with `textContent`, never `innerHTML`,
@@ -390,10 +450,15 @@ threshold is actually crossed.
   level: 'beginner',
   date: '2025-12',
   tags: ['Java', 'CLI', 'data structures', 'hash table', 'KMP'],
-  image: 'assets/images/project-placeholder.svg',
+  image: 'assets/images/termfs-terminal.webp',
+  imageAlt: 'A laptop screen showing commands running in a terminal window',
   description: 'A terminal-based file system simulator ...'
 }
 ```
+
+Assignment 4 replaced the shared placeholder with a photo per project and
+added `imageAlt`, so each image has its own description for screen readers
+(see [Images, icons and link preview](#images-icons-and-link-preview)).
 
 The dates are the months each project was submitted (ICS 108 in May 2025,
 ICS 202 in December 2025, COE 203 in May 2026). The levels follow my own
@@ -472,8 +537,8 @@ search text, `No projects match "…".` with a Clear search button; without it,
 **Building a card.** `createCard(project, index)` creates the `<article>`,
 image, heading, level-and-date line, description and tag list, fills them with
 `textContent`, and staggers the fade-in by `index`. The image gets
-`width`/`height`, `loading="lazy"` and `decoding="async"` (see
-[Performance](#performance)).
+`alt` from `imageAlt`, `width="800" height="450"`, `loading="lazy"` and
+`decoding="async"` (see [Performance](#performance)).
 
 ### 5. Latest on GitHub (`initGitHubRepos`)
 
@@ -608,6 +673,10 @@ list is read back with `JSON.parse` inside `try`/`catch`; a missing or broken
 value simply means nothing is hidden. Because the function only reads
 `data-toggle`, adding a Hide button to a new section needs no JavaScript.
 
+The guided tour reuses these buttons: when a step points at something inside
+a hidden section, it clicks that section's Show button (see
+[11. Guided tour](#11-guided-tour-createtour-inittourcontrols)).
+
 ### 10. Weather (`initWeather`)
 
 **The request.** Open-Meteo is free and needs no API key or account, so the
@@ -646,6 +715,141 @@ const WEATHER_CODES = [[0, 'Clear sky'], [3, 'Partly cloudy'], [48, 'Foggy'], /*
 
 The section credits Open-Meteo with a link, as its terms ask.
 
+### 11. Guided tour (`createTour`, `initTourControls`)
+
+**New in Assignment 4.** A 7-step walkthrough of the page. Each step dims the
+page except for one part, outlines that part in the accent colour, scrolls to
+it, and explains it in a small card with **Skip tour / Back / Next** (Finish on
+the last step).
+
+**The steps are data.** Like the projects, the tour is described by an array,
+and the code that runs it does not know what the steps say:
+
+```js
+const TOUR_STEPS = [
+  { target: null,            title: 'Welcome',        text: 'Hi, I\'m Mohamed. ...' },
+  { target: '.site-header',  title: 'Getting around', text: 'Jump to any section ...' },
+  { target: '.filter-rows',  title: 'Filter my projects', text: '...' },
+  { target: '.search-sort',  title: 'Search and sort', text: '...' },
+  { target: '#github-body',  title: 'Live from GitHub', text: '...' },
+  { target: '#weather-body', title: 'Right now at KFUPM', text: '...' },
+  { target: '#contact-form', title: 'Get in touch', text: '...' }
+];
+```
+
+`target` is a CSS selector for the part to highlight; `null` means there is
+nothing to point at (the welcome step), so the card sits in the middle of a
+dimmed page.
+
+**Three layers.** `createTour(steps)` builds three elements once and reuses
+them for every step:
+
+| Layer | What it does |
+|---|---|
+| Blocker (`.tour-blocker`, z-index 100) | Covers the whole page so it cannot be clicked during the tour |
+| Spotlight (`.tour-spotlight`, z-index 101) | An empty box placed exactly over the highlighted part, with a 3px accent border and `box-shadow: 0 0 0 9999px var(--tour-dim)`. The huge shadow is what darkens everything else, so no "hole" has to be cut in an overlay. `pointer-events: none` lets clicks fall through to the blocker. |
+| Card (`.tour-card`, z-index 102) | Step counter, title, text and the three buttons |
+
+All three use `position: fixed` (measured from the window, not the page), so
+`position()` measures the target again with `getBoundingClientRect()` on every
+`scroll` and `resize` event while the tour is open. That keeps the spotlight on
+the right spot while the page smooth-scrolls to it.
+
+**Scrolling to a step.** `scrollToTarget()` scrolls so the part's top sits just
+below the sticky header (its height is measured, so this works for the one-row
+and two-row headers). A short part then leaves room for the card below it; a
+part taller than the screen still shows where it starts.
+
+**Placing the card.** `position()` tries four places in order and uses the
+first that fits on screen: **below** the part, **above** it, to its **right**,
+to its **left**. Only if none fit (a part taller and wider than the free space,
+such as GitHub and Contact on a phone) is the card pinned to the bottom of the
+screen, over the lower part of the section. Two named constants control the
+spacing: `TOUR_PAD` (8px between the part and the spotlight's edge) and
+`TOUR_GAP` (12px between the spotlight, the card and the screen edge).
+
+**Hidden sections.** A part inside a section the visitor has hidden takes up
+no space, so `getBoundingClientRect()` reports a 0×0 box at the top-left corner,
+and the first version of the tour pointed there (found while testing in Safari
+with every section hidden). Before each step, `openHiddenSection()` now checks
+for a hidden ancestor and clicks that section's **Show** button:
+
+```js
+const hiddenParent = target.closest('[hidden]');
+const showButton = document.querySelector('[data-toggle="' + hiddenParent.id + '"]');
+if (showButton) showButton.click();
+```
+
+Clicking the real button means the section opens, and stays open, exactly as
+if the visitor had clicked it, with no duplicated show/hide logic. As a safety
+net, if a part still has no size for any other reason, the step behaves like
+the welcome step instead of pointing at the corner.
+
+**Keyboard and focus.** While the tour is open, one `keydown` listener handles:
+
+| Key | Action |
+|---|---|
+| → | Next step (Finish on the last) |
+| ← | Previous step |
+| Esc | Close the tour |
+| Tab / Shift+Tab | Cycle through Skip, Back and Next only (`keepFocusInCard()`), so focus cannot reach the dimmed page |
+
+The card has `role="dialog"`, `aria-modal="true"`, `aria-labelledby` (the title)
+and `aria-describedby` (the text), and `tabIndex = -1` so the script can focus
+the card itself. Focus moves to the card on every step, so a screen reader reads
+the new title and text; `preventScroll: true` stops that focus from moving the
+page. When the tour closes, focus returns to the **Take the tour** button.
+
+The Next and Back buttons and the arrow keys call the same two functions,
+`goNext()` and `goBack()`, so they always behave the same.
+
+**Starting the tour (`initTourControls`).**
+
+- The **Take the tour** button in the header starts it at any time.
+- On a first visit, the `#tour-prompt` card appears in the bottom-right corner
+  after `TOUR_PROMPT_DELAY_MS` (1 second), with **Start tour** and
+  **No thanks**. It does not dim or block the page, so it can be ignored.
+- Starting the tour from either place, or choosing No thanks, saves
+  `tourSeen` through the `storage` helper, so the prompt never shows again. The
+  check is repeated when the delay ends, so using the header button during that
+  second also stops the prompt.
+- If storage is blocked, the prompt simply shows on each visit.
+
+**Reduced motion.** Scrolling between steps uses `behavior: 'auto'` (instant)
+when `prefersReducedMotion` is true, and the prompt's fade-in is removed by the
+global reduced-motion rule.
+
+## Images, icons and link preview
+
+**Project photos.** Each project card shows a stock photo that represents the
+project (there are no screenshots of the original projects): a terminal for
+TermFS, a booking calendar for the Classroom Reservation System, and a Basys 3
+FPGA board for the queue system. They are from Unsplash and credited in the
+README. Each was cropped to the cards' 16:9 shape (the FPGA photo zoomed in on
+the board), resized to 800×450 (twice the largest size a card is shown at, for
+sharp high-density screens) and saved as WebP, which took them from 380–970 KB
+to about 40 KB each.
+
+**Icons.** `assets/icons/` holds the **MJ** icon in three forms, linked from
+`<head>`:
+
+```html
+<link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/icons/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+```
+
+The SVG stays sharp at any size; the PNG is for browsers that cannot use SVG
+icons; the 180px `apple-touch-icon` is used when the site is saved to an iPhone
+or iPad home screen.
+
+**Link preview.** Open Graph tags (`og:title`, `og:description`, `og:url`,
+`og:image` with its size and alt text) and `twitter:card` make shared links
+show a card with `og-preview.png` (1200×630: the MJ icon, the name and
+"Computer Science student at KFUPM" on the dark-theme navy). These tags must use
+full addresses, because apps like WhatsApp fetch the preview from the internet,
+so they point at the live GitHub Pages site.
+
 ## What the site remembers
 
 | Key | Storage | Value | Set by |
@@ -656,7 +860,8 @@ The section credits Open-Meteo with a link, as its terms ask.
 | `projectSort` | localStorage | `newest` / `oldest` / `title` | Sort menu |
 | `loggedIn` | localStorage | `true` (absent when logged out) | Login |
 | `visitorName` | localStorage | the visitor's name | Login, step 2 |
-| `hiddenSections` | localStorage | JSON list of hidden `*-body` ids | Hide / Show buttons |
+| `hiddenSections` | localStorage | JSON list of hidden `*-body` ids | Hide / Show buttons (and the tour, when it opens a section) |
+| `tourSeen` | localStorage | `true` once the tour was started or declined | Tour button, first-visit prompt |
 | `githubRepos` | sessionStorage | `{ savedAt, data }`, reused for 10 minutes | `fetchJSON` |
 | `weather` | sessionStorage | `{ savedAt, data }`, reused for 15 minutes | `fetchJSON` |
 
@@ -695,16 +900,16 @@ removes the class, reads `status.offsetWidth` (which forces the browser to apply
 that change immediately), and then adds the class again, so the message animates
 on every submit.
 
-**Empty state and weather card.** The empty-search box and the weather card
-also fade up when they appear.
+**Empty state, weather card and tour prompt.** The empty-search box, the
+weather card and the first-visit tour prompt also fade up when they appear.
 
 **Reduced motion.** Visitors who turn on *Reduce motion* (macOS: System Settings
 → Accessibility → Display; iOS: Settings → Accessibility → Motion) get every
 change instantly:
 
 - JavaScript: `prefersReducedMotion` uses
-  `window.matchMedia('(prefers-reduced-motion: reduce)')`, and the scroll reveal
-  does not run at all.
+  `window.matchMedia('(prefers-reduced-motion: reduce)')`; the scroll reveal
+  does not run at all, and the tour scrolls between steps instantly.
 - CSS: inside `@media (prefers-reduced-motion: reduce)`, animation and
   transition durations are cut to effectively zero, delays are removed, and
   smooth scrolling is switched off. Content still updates; it just does not
@@ -732,6 +937,11 @@ some people, and supporting the system setting costs about ten lines.
   interrupting.
 - Retry and Clear search are focusable buttons; Clear search returns focus to
   the search box.
+- **Guided tour:** the card is a labelled `role="dialog"` with
+  `aria-modal="true"`; focus moves to it on each step so screen readers read the
+  new step, Tab stays inside it, the arrow keys and Esc work, and focus returns
+  to the Take the tour button afterwards.
+- Each project photo has its own `alt` text describing the image.
 - Reduced-motion support, described above.
 - Carried over from Assignment 1: labelled contact form fields with errors tied
   by `aria-describedby`, an active nav link marked by more than colour, visible
@@ -741,95 +951,105 @@ Lighthouse Accessibility score: **100** (mobile and desktop).
 
 ## Performance
 
-**Lighthouse results** (Chrome, Incognito window so browser extensions cannot
-affect the result, page served locally with `python3 -m http.server`):
+**Lighthouse on the live site** (GitHub Pages):
 
 | | Performance | Accessibility | Best Practices | SEO |
 |---|---|---|---|---|
 | Mobile | 100 | 100 | 100 | 100 |
 | Desktop | 100 | 100 | 100 | 100 |
 
-A first run in a normal Chrome window scored 41 for Performance, with 4 seconds
-of Total Blocking Time. The site's own script does very little on load, so the
-blocking time came from Chrome extensions injecting their own scripts into the
-page; the same code scored 99 in a clean headless run and 100 in Incognito.
+During development, a local mobile run was also compared against the
+Assignment 3 code under the same conditions: Assignment 4 scored 100 with a
+Largest Contentful Paint of 1.3 s, against 97–98 and 2.4 s for Assignment 3. (A
+single cold first run scored 93; repeated runs scored 100.)
 
-**What was done for Assignment 3**
+**What was done for Assignment 4**
 
-- **Lazy images with reserved space.** Project images are created with
-  `loading="lazy"` (off-screen images load only when scrolled near),
-  `decoding="async"`, and `width="600" height="340"`, so the browser reserves
-  their space before they arrive and nothing jumps (Cumulative Layout Shift: 0).
-  The CSS keeps `height: auto` next to `aspect-ratio: 16 / 9`; without it the
-  `height` attribute overrode the aspect ratio and stretched the images.
-- **Early connections.** `<link rel="preconnect">` for `api.github.com` and
-  `api.open-meteo.com` lets the browser open both connections while the page is
-  still loading.
-- **Fewer requests.** API answers are cached in `sessionStorage` (10 and 15
-  minutes), so reloading the page makes no new API calls.
-- **No repeated code.** The `storage` and `fetchJSON` helpers replaced repeated
-  `try`/`catch` blocks and two separate copies of the loading/error logic, and
-  three near-identical CSS button rules were merged into one.
-- **Unused code removed.** Every class in `styles.css` was checked against the
-  HTML and JavaScript, and every function and constant in `script.js` against
-  where it is used; none were unused. The empty `assets/images/.gitkeep` was
-  removed because the folder now holds a real file.
-- **Images.** The only image is a 273-byte SVG placeholder, so there was
-  nothing to compress or resize.
+- **Compressed photos.** The project photos are WebP at 800×450, about 40 KB
+  each instead of 380–970 KB, and still load lazily with their size reserved
+  (`width="800" height="450"`), so nothing jumps (Cumulative Layout Shift: 0).
+- **The tour costs nothing until it is used.** Its elements are built once but
+  only added to the page when the tour starts, and its `scroll`, `resize` and
+  `keydown` listeners are added on start and removed on close.
+- **Unused code removed.** Every CSS class and id was checked against the HTML
+  and JavaScript, and every function and constant in `script.js` against where
+  it is used; none were unused. The placeholder SVG and the old `.logo` rule
+  were removed once nothing used them.
+- **Deployed with compression and caching.** GitHub Pages serves the files
+  compressed and with cache headers, which a local test server does not.
 
-**Carried over:** no dependencies, no build step and no web fonts; `defer` on
-the script; only `opacity` and `transform` animated; `IntersectionObserver`
-instead of scroll listeners; small DOM rebuilds with one `replaceChildren` call.
+**Carried over from Assignment 3:** `preconnect` to both API hosts,
+`sessionStorage` caching of API answers (10 and 15 minutes), lazy images with
+reserved size, the shared `storage` and `fetchJSON` helpers and merged CSS
+rules, no dependencies, no build step and no web fonts, `defer` on the script,
+only `opacity` and `transform` animated, and `IntersectionObserver` instead of
+scroll listeners.
 
 **Lighthouse suggestions left on purpose**
 
 | Suggestion | Why it was left |
 |---|---|
-| Use efficient cache lifetimes / enable text compression | These are set by the web server, not the page. Python's test server does neither; GitHub Pages, where the site is published, sends compressed files with cache headers. |
-| Minify CSS and JavaScript (about 24 KiB) | Minifying removes the comments and formatting that make the code readable and explain how it works, which matters more for this project than 24 KiB. |
-| Render-blocking requests (40–270 ms) | The stylesheet has to load before the page can be drawn; that is expected for any styled page, and it did not lower the score. |
-| Avoid non-composited animations (2 elements) | Informational only; it does not affect the score. |
+| Minify CSS and JavaScript | Minifying removes the comments and formatting that make the code readable and explain how it works, which matters more for this project than a few KiB. |
+| Properly size images (about 12 KB per photo on phones) | Phones show the photos at about 340px wide, so a smaller copy for phones (`srcset`) would save about 12 KB each. With the score already at 100, it was not worth a second set of files. |
+| Render-blocking requests | The stylesheet has to load before the page can be drawn; that is expected for any styled page, and it did not lower the score. |
+
+## Deployment
+
+The site is published with **GitHub Pages** from the `main` branch, root
+folder (Settings → Pages → *Deploy from a branch*). Every push to `main`
+updates the live site within a minute or two:
+
+<https://mjbukannan.github.io/202366970-MohamedBukannan-assignment4/>
+
+There is no build step, so the files in the repository are exactly the files
+that are served. All paths in the page are relative (`css/styles.css`,
+`assets/images/...`), so the same files work from the repository folder, a
+local server and GitHub Pages; only the Open Graph tags use full addresses,
+because they are read by other apps.
+
+Checked on the live site: the page, photos, icons and styles load (all
+status 200); the GitHub API returns the repositories and Open-Meteo the
+weather; the first-visit prompt appears, all 7 tour steps highlight their part,
+the tour closes and returns focus to the tour button; no console errors; and
+the link preview card appears when the link is shared.
 
 ## Browser and device testing
 
 **Automated (Chromium, Playwright).** The page was served locally and driven by
-scripts, with both APIs mocked so each state could be forced.
+scripts, with both APIs mocked where a state had to be forced. The Assignment 3
+checks (sort, filter, levels, empty state, remembered choices, visit timer,
+login and logout, Hide/Show, weather and GitHub success and errors, cache,
+timeout, dark mode) were kept. Assignment 4 added:
 
 | Check | Result |
 |---|---|
-| Sort: Newest / Oldest / Title A–Z | Digital Queue → TermFS → Classroom Reservation, the reverse, and alphabetical |
-| Filter + search + sort together | Software + "java" + Oldest gives Classroom Reservation, then TermFS ("Showing 2 of 3") |
-| Level buttons | Beginner, Medium and Hard each show one project and their own message; Any level shows all three with no message |
-| Hard + Software | Empty state: "No projects match this category and level yet." |
-| Category, level and sort remembered | Still selected after a reload; an invalid saved value falls back to the default |
-| Visit timer | Counts seconds; 3 seconds with the tab hidden were not counted; one hour shows as `1h 2m …` |
-| Login with empty fields | "Username is required." and "Password is required." |
-| Login, then name | Step 2 pre-filled with the username; empty name rejected; after Save: Log out button, greeting, contact Name filled |
-| Login after reload | Still logged in and greeted |
-| Escape during step 2 | Logged in, greeted by the username |
-| Log out | Greeting hidden, contact Name cleared, both keys removed |
-| Hide About and GitHub, reload | Both still hidden, buttons read Show with `aria-expanded="false"` |
-| Weather success | Temperature, conditions, feels-like, humidity, wind and time shown |
-| Cache | After a reload, each API had been called only once |
-| GitHub 403 | Rate-limit message with Retry |
-| Weather offline | Connection message with Retry; Retry sends a new request |
-| Weather never answers | After 8 seconds: "The weather service took too long to answer" with Retry |
-| Project images | 16:9 at every width (327×184 desktop, 356×200 phone), `loading="lazy"` |
-| Merged button CSS | Computed styles of every pill button identical before and after |
-| Dark mode | Login dialog, greeting, level message and weather card all readable |
-| 320px, 360px, 390px, 480px and 768px widths | No horizontal scrolling; below 480px the five nav links wrap onto two centred lines, and jumping to a section still leaves its heading below the sticky header |
+| Tour, all 7 steps | Each step shows the right title and text and highlights the right part, at 1280px, 1440px and 375px |
+| Tour placement on desktop | Card below short parts; beside the contact form; never covering the highlighted part |
+| Tour placement on a phone | Top of each part just under the header; card pinned to the bottom for the GitHub and Contact sections |
+| Tour in dark mode | Page visibly dimmed, highlighted part outlined in the accent colour |
+| Tour with every section hidden | Each section the tour visits is opened and highlighted; About (not part of the tour) stays hidden |
+| Keyboard | Enter on the tour button opens it; → / ← move; Esc closes; seven → presses finish it |
+| Focus | Tab and Shift+Tab cycle Skip, Back and Next only; focus returns to the tour button on close, also when started from the prompt |
+| First-visit prompt | Hidden at first, appears after 1 second; No thanks hides it and it stays hidden after a reload; the header button during the delay stops it appearing |
+| Reduced motion | Instant scrolling between steps; no prompt animation |
+| Project photos | All three load at 800px in both themes, with their own alt text |
+| Header and search | At 320, 375, 480, 600, 768, 860, 900, 1024, 1440 and 1920px: no horizontal scrolling, no wrapped pill labels, header aligned with the content, search box full width below 480px |
 | Console | No errors |
 
-**Manual.** Tested by hand in both Chrome and Safari on macOS: every feature above, at desktop
-and narrow window widths, with Lighthouse run on mobile and desktop.
+**Manual.** Tested by hand in **Safari** and **Chrome** on macOS, locally and
+on the live site, at desktop and narrow window widths, in both themes. Two bugs
+were found this way and fixed: the tour's highlight was invisible in dark mode,
+and with sections hidden the tour pointed at the top-left corner (both
+described above). Lighthouse was run on the live site for mobile and desktop.
 
 ## Known limitations
 
 - **The login is simulated.** Any username and password are accepted and
   nothing is checked or sent; it demonstrates state, not security. A real login
   would need a backend.
-- **The contact form cannot deliver a message.** A backend or hosted form
-  service would be the next step.
+- **The contact form cannot deliver a message.** It validates every field and
+  then says plainly that nothing was sent. A backend or a hosted form service
+  would be the next step.
 - **Both live sections depend on outside services.** If GitHub or Open-Meteo is
   down, the visitor sees the error message and Retry, but no data. GitHub's
   limit of 60 requests an hour per IP address is reduced, not removed, by the
@@ -843,5 +1063,14 @@ and narrow window widths, with Lighthouse run on mobile and desktop.
 - **Project data lives in `script.js`.** Moving it to a separate JSON file would
   separate content from code, but would need a local server to load, since
   `fetch` of a local file is blocked over `file://`.
-- **The project cards share one placeholder image**, which stays light in dark
-  mode because an external SVG cannot read the page's CSS variables.
+- **The project photos are stock images** that represent each project, not
+  screenshots of it, because no screenshots of the original projects exist.
+- **Safari does not show the tab icon for pages opened as local files**
+  (`file://`). This is a WebKit limitation; the icon shows on the live site and
+  in Chrome.
+- **On a phone, the tour card covers the lower part of tall sections** (GitHub
+  and Contact), because neither the section nor the card fits beside the other;
+  the top of the section stays visible.
+- **The tour text is written into `script.js`.** Changing the page layout (for
+  example renaming a section's id) means updating the matching `target` in
+  `TOUR_STEPS`.
