@@ -4,6 +4,9 @@
 # Windows
 Thumbs.db
 
+# Office lock files (created while a document is open)
+~$*
+
 # Editor settings
 .vscode/
 .idea/

@@ -164,6 +164,14 @@ License:
 Live data from the [GitHub REST API](https://docs.github.com/en/rest) and
 [Open-Meteo](https://open-meteo.com/).
 
+## Presentation
+
+- [Slides (PDF)](presentation/slides.pdf) — introduction, technical
+  demonstration, deep dive (what was resolved, left out and planned; the
+  guided tour; lessons learned) and conclusion
+- [Video presentation](presentation/demo-video.mp4) — the slides and a live
+  demo of the site
+
 ## Documentation
 
 - [User guide](docs/user-guide.md) — how to use the site
